@@ -95,7 +95,7 @@ try {
 copyFileSync('site/style.css', output + '/style.css');
 writeFileSync(output + '/index.html', page('Course modules', '', `
   <main class="home" id="main">
-    <h1>Probability</h1>
+    <h1>Probability and Mathematical Statistics I </h1>
     <p class="intro">Math 131 lecture notes · University of the Pacific</p>
     <h2 id="modules">Course modules</h2>
     <nav class="modules" aria-label="Course modules">${navigation(null, '')}</nav>
