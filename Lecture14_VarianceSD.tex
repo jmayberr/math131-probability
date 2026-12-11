@@ -1,0 +1,224 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Supplement for Objective 6.2}}
+\end{center}
+
+\mn Note: This topic is covered in Section 4.1 in the book. 
+
+\section*{Motivation}
+
+Although the mean and median are important statistics for capturing the ``center'' of a distribution, they may fail to provide us with other important information about a distribution.  For example, suppose that you play a game in which you toss a fair coin and you win $\$k$ if it comes up heads or lose $\$k$ if it comes up tails. Regardless of the value of $k$, this game is fair in the sense that if we let $X$ denote the amount you win, $E(X) = 0$. But certainly knowing the value of $k$ is important for determining whether or not you want to play this game. Small values of $k$ represent a low risk/low reward type scenario while high values mean you'll go big or go home. In this section, we'll discuss two important metrics of spread or dispersion: the variance and standard deviation.
+
+
+\section*{Definition of Variance and Discrete Examples}
+
+\mn The variance of a random variable $X$ is defined as the ``mean of the squared deviations from the mean'' or mathematically as
+$$
+\var X = E[(X-E(X))^2].
+$$
+Yes that is a lot of parenthesis which is why authors will start writing $EX$ or just $\mu$ for $E(X)$. Using the latter convention, we could write this formula as
+$$
+\var X = E[(X-\mu)^2]
+$$
+which looks a lot nicer. Switch from $\mu$ to $\mu_X$ in problems where there are more than one random variable and it might be confusing which mean you are referring to.
+
+\mn To understand the definition, let's look at a simple comparison of two games. In Game 1, you win \$10 or lose \$10 with equal probability and in Game 2 you win or lose \$1000 with equal probability (think of the game from the intro with $k=10$ or $1000$, respectively. Both games have expected winnings of 0, but clearly Game 2 is a ``riskier'' venture. To quantify the risk, we can use the variance which in this case, is just the average squared distances of the values from their mean. For example, in Game 1, the variance is
+$$
+(10-0)^2 (1/2) + (-10-0)^2(1/2) = 10^2
+$$
+and in Game 2 its $1000^2$. The fact that the variance of Game 2 is so much bigger than that of Game 1 indicates the increased risk or higher ''spread'' of possible values, but there is a problem because intuitively, it seems like the numbers we want to report should be 10 and 1000. No problem, taking the square root of the variance gives the \textbf{standard deviation} $\sigma(X)$, a number much more commonly computed in statistics since it has the same units as $X$\footnote{If $X$ has units of dollars, for example, then the variance has the units of dollars squared so taking square root gets us back to dollars.}
+
+\mn Before we look at more examples, its worth proving the following computational formula:
+$$
+\var X = E(X^2) - \mu^2.
+$$
+Doing so will also remind us that the two quantities being subtracted on the right are not the same for the same reason that $(\int t \, dt)^2 \neq \int t^2 \, dt$. To prove the formula holds, expand
+$$
+E[(X-\mu)^2] = E(X^2) - 2 E(\mu X) + \mu^2.
+$$
+Since $\mu$ is just a constant, we can factor it out to get $-2 \mu^2$ in the middle. Combining with the last term gives the result. To show how we can apply this formula, let $X$ be the net amount won on a single bet on black in roulette so $P(X=1) = 9/19$ and $P(X=-1) = 10/19$. We have previously seen that $\mu = E(X) = -1/19$ so $\mu^2 = 1/361$. Furthermore,
+$$
+E(X^2) = (1)^2(9/19)+(-1)^2(10/19) = 1
+$$
+so
+$$
+\var{X} = 1 - 1/361 \approx 1.
+$$
+
+
+\section*{Other Discrete Examples}
+
+\mn The book covers the three more involved examples of calculating variance for Geometric, Binomial, and Poisson random variables. These examples are not easy to read, but they do use some fun facts from Calc 2 (geometric and Taylor series for the Geometric and Poisson examples, respectively) as well as a neat technique for calculating sums by relating them to a know pdf (in the Binomial example) and therefore, they are worth putting in the effort.  But I don't think you'll get much out of me just rehashing the work so we'll do the following exercise in class. Note that one common thread amongst these examples is that they all compute
+$$
+E[X(X-1)] = E(X^2) - E(X)
+$$
+first and then add $E(X)$ on both sides to obtain a formula for $E(X^2)$. While the quantity $E(X^2)$ is called the \textbf{second moment} of $X$, $E[X(X-1)]$ is called the \textbf{second factorial moment} and is often written $E[(X)_2]$. Its computation is often easier than direct calculation of the second moment (hopefully these examples will demonstrate why).
+
+\begin{exercise}
+  Read through one of the following three variance calculations:
+  \begin{itemize}
+  \item Geometric distribution (Example 4.2)
+  \item Binomial Distribution (Example 4.3)
+  \item Poisson Distribution (Example 4.4)
+\end{itemize}
+Write out and justify each step on the board.
+
+\end{exercise}
+
+
+\section*{Calculating Variance of Continuous Random Variables}
+
+For continuous random variables, the definition of variance and standard deviation are the same but now
+$$
+E(X^2) = \int x^2 f(x) \; dx.
+$$
+To illustrate the calculation, suppose that $X \sim Unif[0,1]$. Then $f(x) = 1, 0 < x < 1$ and $\mu = 1/2$ so since
+$$
+E(X^2) = \int_0^1 x^2 \, dx = 1/3
+$$
+we have
+$$
+\var{X} = 1/3 - (1/2)^2 = 1/12.
+$$
+
+\mn As a second example, suppose that $X \sim \exp(\lambda)$. Then doing integration by parts twice shows
+$$
+E(X^2) = \int_0^\infty x^2 \lambda e^{-\lambda x} \, dx = 2/\lambda^2
+$$
+so
+$$
+\var{X} = 2/\lambda^2 - (1/\lambda)62 = 1/\lambda^2.
+$$
+Note that in this case, $\sigma = 1/\lambda = \mu $ which is yet another cool thing about the exponential distribution. The code in the appendix gives some symbolic python code for verifying this calculation in the case $\lambda = 1$.
+
+
+\mn The book also shows that $\var{X} = \sigma^2$ if $X \sim N(\mu,\sigma)$ which justifies calling $\sigma$ the standard deviation, but no one wants to go there. In the next module, we'll discuss an easier way of getting to this result.
+
+\section*{Properties of Variance}
+
+\mn To close out this section, we look at a few general properties of variance. Unlike expected value, variance is NOT a linear operator. In fact, it is fairly easy to show that
+\begin{itemize}
+  \item $\var{aX} = a^2 \, \var X$
+  \item $\var{X+b} = \var{X}$
+\end{itemize}
+To prove the first, we use the computational formula of variance and factor out $a^2$ to get
+$$
+\var{aX} = E[(aX)^2] - [E(aX)]^2 = a^2 E(X^2) - a^2 \mu^2 = a^2 \var{X}
+$$
+
+
+\mn We'll leave the second one to you. Note that by taking square roots of each, we also have:
+\begin{itemize}
+  \item $\sigma(aX) = |a| \, \sigma(X)$
+  \item $\sigma(X+b) = \sigma{X}$
+\end{itemize}
+where $\sigma$ is the standard deviation. Going back to the intuitive idea that standard deviation measures the ``spread'' of a distribution, these principles make sense: multiplying by a negative scalar should have the same spreading effect as multiplying by a positive one of the same magnitude and shifting the values by some constant should not change the spread. This is demonstrated in the figure below where we compare the pdf of a standard normal random variables $Z$ with the pdfs of $Z+5, 5Z, -5Z$. You can see both $5Z$ and $-5Z$ because they are the same in this case.
+
+\begin{center}
+  \includegraphics[width=5in]{normal_comp2.jpg}
+\end{center}
+
+
+\mn As one application of these properties, suppose that $X$ is a random variable with mean $\mu$ and standard deviation $\sigma$. Define a new random variable $Z$ by
+$$
+Z = (X- \mu)/\sigma.
+$$
+This is the z-score formula, but we are not here assuming that $X$ is normal. Using linearity of expected value
+$$
+E(Z) = \frac{E(X) - \mu}{\sigma} = 0
+$$
+and using the properties of variance
+$$
+\var{X} = \frac{\var{X}}{\sigma^2} = 1
+$$
+so $Z$ is indeed a standardized version of $X$. We call the process of subtracting the mean from a random variable ``centering'' and the process of subsequently dividing by $\sigma$ ``scaling''.
+
+
+
+\section*{Appendix: Python Code for computing variance}
+
+\begin{verbatim}
+import sympy as sp
+
+# Define the variable
+x = sp.symbols('x')
+
+# Define the pdf of interest; in this case exp(1)
+f = sp.exp(-x)
+
+# Compute moments EX and E(X^2); sp.oo is infinity
+
+first_moment = sp.integrate(x*f, (x, 0, sp.oo))
+second_moment = sp.integrate(x**2*f, (x, 0, sp.oo))
+
+# Display the result
+
+print("EX = ",first_moment,", E(X^2) = ",
+    second_moment, ", var X = ",
+    second_moment-first_moment**2)
+
+\end{verbatim}
+
+\end{document} 

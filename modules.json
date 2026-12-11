@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Probability and Counting",
+    "lessons": ["Lecture2_basicDefs", "Lecture3_Counting"]
+  },
+  {
+    "title": "Classical Probability Problems",
+    "lessons": ["Lecture4_ProbabilityClassics", "Lecture5_Cards_and_Urns"]
+  },
+  {
+    "title": "Conditional Probability and Independence",
+    "lessons": ["Lecture6_CondProb", "Lecture7_SeqExperiments"]
+  },
+  {
+    "title": "Discrete Random Variables",
+    "lessons": ["Lecture8_RandomVars", "Lecture9_GeoBinom", "Lecture10_Poisson"]
+  },
+  {
+    "title": "Continuous Random Variables",
+    "lessons": ["Lecture11_Intro to Continuous", "Lecture12_Normal"]
+  },
+  {
+    "title": "Mean, Median, and Variance",
+    "lessons": ["Lecture13_MeanMedian", "Lecture14_VarianceSD"]
+  },
+  {
+    "title": "Transformations and Moment Generating Functions",
+    "lessons": ["Lecture15_FunctionsofRVs", "Lecture16_MGFs"]
+  },
+  {
+    "title": "Joint Distributions and Covariance",
+    "lessons": ["Lecture17_JointDistributions", "Lecture18_JointContinuous", "Lecture19_Covariance"]
+  },
+  {
+    "title": "Sums, Convolution, and Gamma Distributions",
+    "lessons": ["Lecture20_SumsRV", "Lecture21_ConvolutionGamma"]
+  },
+  {
+    "title": "Limit Theorems",
+    "lessons": ["Lecture21_LLN", "Lecture22_CLT"]
+  }
+]

@@ -1,0 +1,280 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Poisson Distribution}}
+\end{center}
+
+\mn The notes for today complement Section 2.3 of the book which covers the Poisson distribution, although I am choosing a slightly different order of presentation which goes from an application to the formula. In the book section, it does the reverse. Both have their merits. You can choose.
+
+\section*{Deaths by Horsekick}
+
+\mn Oddly enough, the Poisson distribution (despite the fun sounding name) has pretty dark roots. The table below shows the number of yearly deaths by horse kick in each of 10 Prussian calvary units over the course of 20 years (1878-1898). To interpret these numbers, the first row implies that there were 109 corps-years (out of the $20\times 10 = 200$ total observed corps-years) in which there were no deaths by horsekick.
+\begin{center}
+\begin{tabular}{cc}
+& Observed number of corps-years \\
+Number of Deaths ($k$) & in which $k$ fatalities occurred \\
+\hline
+0 & 109\\
+1 & 65 \\
+2 & 22 \\
+3 & 3 \\
+4 & 1 \\
+\end{tabular}
+\end{center}
+The goal was to find a distribution which estimates the probability of $k$ Prussian horse kick deaths in a given corps-year, for $k=0,1,2,3,...$. In terms of random variable, if we let $X$ be the number of deaths by horsekick in a random corp-year, we would like to find a formula for $P(X=k)$ so that
+$$
+P(X=0) \approx 109/200, \, P(X=1) \approx 65/200, ...
+$$
+This process is called model fitting. We will then want to check if our model ``fits'' the data by comparing its predictions with the actual data. This is called model validation. Now you are an expert in machine learning.
+
+\mn The first step in distribution fitting is laying out a set of semi-reasonable assumptions. First, we'll assume that horse kick deaths are occurring independently of one another (or at least roughly independent). Second, let's assume that they occur at a constant rate throughout the year (meaning no seasonal or other temporal effects which cause the horses to go crazy). Then, if we let $\lambda$ denote the average number of deaths per corp-year, we can estimate $\lambda$ from the data by
+$$
+\lambda= (0(109)+1(65)+2(22)+3(3)+4(1))/200 \approx 0.61.
+$$
+Now suppose that we split the year into $n$ chunks of $1/n$ where $n$ is a large number. Then two additional assumptions seem reasonable
+\begin{itemize}
+  \item The probability of a death by horse kick in any given interval is $\lambda/n$ (so that the average for the year is $n \times (\lambda/n) = \lambda$)
+  \item The probability of more than one death in each interval is practically 0.
+\end{itemize}
+To see how this model matches the data so far, the first plot below shows the results of four simulated corp-years using $n=1000$, marking the deaths with Xs (code for simulation in appendix). This actually tells us nothing about whether the model is good, but is fun to look at (kind of).
+
+\begin{center}
+  \includegraphics[scale=0.5]{deathruns.jpg}
+\end{center}
+
+\mn To get a better sense, the table below shows the results of 10,000 simulated corp-years using $n=10,000$ and compares the simulated proportions of years in which there were $k$ deaths with the actual proportions. The match is surprisingly good.
+
+\begin{center}
+\begin{tabular}{crr}
+Number of Deaths& Observed Prob & Simulated Prob \\
+\hline
+0 & $109/200 = 0.545$ &  $0.543$\\
+1 & $65/200 =  0.325$ & $0.331$\\
+2 & $22/200 = 0.110$ & $0.101$\\
+3 & $3/200 = 0.015$ & $0.019$\\
+4 & $1/200 = 0.005$ & $0.004$\\
+\end{tabular}
+\end{center}
+
+
+\mn To analyze this model probabilistically, define $X_n$ as a random variable which counts the number of intervals in which a death occurs. By independence, $X_n$ is a Binomial random variable with parameters $n,p=\lambda/n$. From last class, this gives the pmf
+$$
+P(X=x) = \binom{n}{x} (\lambda/n)^x(1-\lambda/n)^{n-x}
+$$
+for $x=0,1,...,n$. What we will do is look at the limit of this expression as $n \to \infty$ for fixed $x,\lambda$. To do so, we first rewrite it as
+$$
+\frac{\lambda^x}{x!} \frac{n(n-1)\cdots (n-x+1)}{n^x} (1-\lambda/n)^n (1-\lambda/n)^{-x}
+$$
+From Calc 1 (see Indeterminate Limits of the form $1^\infty$), we know that
+$$
+(1-\lambda/n)^n \to e^{-\lambda}.
+$$
+Furthermore,
+$$
+\frac{n(n-1)\cdots (n-x+1)}{n^x} = \frac{n}{n}\frac{n-1}{n}\cdots \frac{n-x+1}{n} \to 1
+$$
+since each term in the product converges to 1. Finally,
+$$
+(1-\lambda/n)^{-x} \to 1
+$$
+as well. Putting all this together, leads to the limiting distribution
+$$
+P(X=x)=\frac{\lambda^x e^{-\lambda} }{x!}
+$$
+for $x=0,1,2,...$ which is called the \textbf{Poisson} distribution with parameter $\lambda$.
+
+\mn Recall that $\lambda$ was the average number of deaths per year. To match this with the probability definition of expected value, pull some Taylor series out your ass and compute:
+\beqax
+E(X) &=& \sum_{x=0}^\infty x \frac{\lambda^x e^{-\lambda} }{x!} \\
+&=& \lambda e^{-\lambda} \sum_{x=1}^\infty \frac{\lambda^{x-1}}{(x-1)!} \\
+&=& \lambda e^{-\lambda} e^\lambda \\
+&=& \lambda
+\eeqax
+
+
+\mn Finally, let's see if this limiting model fits our data. The Poisson pmf formula implies that the probability of $x$ deaths by horse kick in a given year is given by the formula
+$$
+\frac{0.61^x e^{-0.61} }{x!}
+$$
+for $x \geq 0$. These numbers (for $x=0,1,2,3,4$) are compared against the observed frequencies in the table below and show a pretty good match!
+
+
+\begin{center}
+\begin{tabular}{crr}
+Number of Deaths& Observed Prob & Poisson Prob \\
+\hline
+0 & $0.545$ &  $e^{-0.61}\approx 0.543$\\
+1 & $0.325$ & $0.61e^{-0.61}\approx 0.331$\\
+2 & $0.11$ & $0.61^2e^{-0.61}/2\approx 0.101$\\
+3 & $0.015$ & $0.61^3e^{-0.61}/3!\approx 0.021$\\
+4 & $0.005$ & $0.61^4e^{-0.61}/4!\approx 0.003$\\
+\end{tabular}
+\end{center}
+
+\mn One could argue that the last row should be ``four or more deaths'' and use $P(X \geq 4) = \sum_{k=4}^\infty P(X=k)\approx 0.004$ which makes the match even better.
+
+\section*{Poisson Distribution and the Law of Small Numbers}
+
+\mn The reasoning applied in the previous section can be used to show that the Poisson distribution is applicable in any situation where the following assumptions are valid\footnote{See Theorem 2.4 in the book for a technical statement. The proof is basically what we did above for our death by horsekick model.}
+
+\begin{itemize}
+\item We are performing $n$ independent binary trials where $n$ is large.
+\item The success probability $p_n$ is small and the same across all trials\footnote{Actually, Theorem 2.5 in the book takes this a step further and allows the success probabilities to vary between trials as long as their sum converges.}
+  \item The quantity $\lambda_n = n p_n$ converges to some constant $\lambda$ as $n \to \infty$.
+\end{itemize}
+
+\mn In any such situation, then pmf for $X_n$, total number of events occurring after $n$ trials, converges to a Poisson distribution with mean $\lambda$. In applications, we don't of course see he limit, but we can still use it to approximate probabilities when $n$ is large. Here are some of the other interesting applications given in the book that I encourage you to read:
+\begin{itemize}
+  \item (Example 2.15) Roll two dice twelve times and count the number of double sixes that occur.
+  \item (Example 2.16) Count the number of Shark Attacks occurring in Florida during a given year
+  \item (Example 2.18) The number of point per game scored by NHL great Wayne Gretsky
+  \item (Example 2.19) The chances of having multiple lottery winners on the same day.
+  \item (Example 2.20) The number of births per day in the small(ish) town of Ithaca, NY
+  \item (Example 2.22) The chances of triple birthdays in the senate
+\end{itemize}
+
+\mn Here's a fun one I did last year for the Pacific Magazine. The President's cabinet has 11 members. Three of them are twins. What is the probability of this happening?
+
+\mn According to stuff we found online, the chances of someone being born a twin are 1/1000. So we can use the Poisson distribution with a mean of
+$$
+\lambda = 11(1/1000) = 0.011.
+$$
+The probability or having three or more twins in a group of 11 people would be
+$$
+1 - \sum_{x=0}^2 \frac{0.011^x e^{0.011}}{x!} \approx 2.2 \times 10^{-7}.
+$$
+Pretty small!
+
+\mn I tried to add another layer to this (which they didn't want to publish): what is the probability that at last one college in the country would have at least three twins on their cabinet? Ok, granted that not all colleges have 11 cabinet members, but lets assume that the computed probability above roughly works for any one college. According to US news report there are about 1500 accredited college degree granting institutions so if we count the number that have at least three twins on their cabinet, we get a new Poisson random variable with
+$$
+\lambda = 1500 (2.2 \times 10^{-7}) \approx 0.003.
+$$
+The probability that at least one college has three cabinet members is then
+$$
+1-e^{-\lambda} \approx 0.0003.
+$$
+Still pretty small! Our twins must really be special.
+
+\mn We'll do this last one in class.
+
+
+\begin{exercise}
+  The histogram below shows the relative frequency of touchdown passes per game by Tom Brady during the regular season and postseason throughout his career. Fit Poisson distributions to both sets of data and compare the predicted probabilities with the observed percentages. Does it work better in the regular or post-season?
+        \begin{center}
+         \includegraphics[width=5in]{brady.jpg}
+        \end{center}
+\end{exercise}
+
+\section*{Appendix}
+
+\mn Python Code for simulation:
+
+\begin{verbatim}
+import numpy as np
+
+# Parameters
+n = 10000  # Large number of intervals per year
+p = 0.61 / n  # Probability of death in each interval
+years = 10000  # Number of years to simulate
+
+# Simulation
+death_counts = []
+for _ in range(years):
+    # Simulate whether a death occurs in each of the n intervals
+    deaths=np.random.choice([0, 1], size=n, p=[1-p, p])
+
+    # Count total deaths in this year
+    total_deaths = np.sum(deaths)
+    death_counts.append(total_deaths)
+
+\end{verbatim}
+
+%\mn One other important facts about the Poisson distribution
+%\begin{itemize}
+%\item Its mean scales: If $X \sim Pois(\lambda)$ is counting the number of events occurring in one unit of time, then the number of events occurring in $t$ units of time will be $Pois(\lambda t)$. We will see a proof of this later in the class, but for now, it is useful for solving the first problem below!
+%\end{itemize}
+
+%\section*{Practice Problems}
+%
+%\begin{enumerate}[(1)]
+%%\item The histogram below shows the number of touchdown passes per game by Tom Brady during the regular season throughout his career. Fit a Poisson distribution to this data and compare the predicted probabilities with the observed proportions.
+%%        \begin{center}
+%%        %\includegraphics[scale=0.5]{Brady.eps}
+%%        \end{center}
+%%\item Suppose that 100 chocolate chips are poured into a large mixing bowl of batter and 20 cookies are made. What is the probability that a randomly selected cookie has less than four chocolate chips?
+%\item Assume that during lunchtime, the number of students arriving at the UC through the eastern door is Poisson with an average rate of $\lambda= 4$ students per minute. Suppose that you are standing at the eastern door during lunchtime.
+%\begin{enumerate}[(a)]
+%\item What is the probability that exactly four students arrive in the next minute?
+%\item What is the probability that at least two students arrive in the next 30 seconds?
+%\item What is the probability that at most five students arrive in the next two minutes?
+%\end{enumerate}
+%\item (Exam P)
+%
+%\begin{center}
+%  \includegraphics[scale=0.3]{poissonExamP.jpg}
+%\end{center}
+%\end{enumerate}
+
+
+\end{document} 

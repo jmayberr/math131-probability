@@ -1,0 +1,204 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,sectsty,url,hyperref,verbatim}
+\usepackage{longtable}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Cards, Urns, and other Good/Bad Sampling without Replacement Problems }}
+\end{center}
+
+\mn These notes will serve as a supplement to Section 1.5 on classic scenarios involving sampling without replacement problems. Let's start by returning to a couple earlier examples as warmup.
+
+\section*{Section 1.2 examples revisited}
+
+
+\begin{exercise}
+Consider the California powerball lottery where you select five numbers between 1 and 69. Suppose you buy five tickets with different combos. What is the probability that one of your tickets matches those picked by the state?
+\end{exercise}
+
+\mn Earlier we showed that there are
+$$
+C_{69,5} = 11,238,513
+$$
+possible draws the state could make so the chances are
+$$
+\frac{5}{11,238,513} \approx 4.45 \times 10^{-7}
+$$
+or about one in two million.
+
+\begin{exercise}
+In Blackjack, a player is dealt two cards from a standard deck. There are 16 cards with a value of 10 (four each of 10,j,q,k) and four cards with a value of 11 (a). A blackjack occurs if the sum of the two cards dealt to a player is 21. What is the probability of getting blackjack?
+\end{exercise}
+
+\mn We previously argued that there are
+$$
+C_{52,2} = 2652/2 = 1326
+$$
+distinct two card sets we could get so that's the denominator with  $16\times4 = 64$ resulting in a 10 and an 11 so the probability is $64/1326 \approx 0.05$. In other words, getting 21 will happen in about 1 out of 20 hands!
+
+\mn Note that we calculated the above without regard to order and that is fine because we didn't use order in the numerator or denominator. We could also have used
+$$
+P_{52,2} = 52 \times 51 = 2500+150+2 =2652
+$$
+as the denominator, but then the numerator should have been $2 \times 16\times4 = 128$ for consistency. Either way we get the same answer.
+
+
+\section*{Balls in Urns Problems}
+
+Many of the problems we'll be interested in rely on the following ``balls in an urn'' example that serves as a model for almost any sampling without replacement problem\footnote{To this day, I have never used the word urn to describe anything except a container for ashes so I don't know why anyone was ever drawing balls from an urn but these problems are classically referred to as ``balls in an urn'' problems so I am keeping it for now. You can think jar if you prefer.}
+
+\begin{exercise}
+  Suppose we select five balls from an urn containing 10 black and 15 red balls. What is the probability we end up with exactly three black balls in our selection?
+\end{exercise}
+
+\mn To answer this, note that there are $C_{25,5}$ total ways of drawing five of the 25 balls. There are $C_{10,3}$ ways to choose three that are black and $C_{15,2}$ to choose two that are red so there are $C_{10,3} \times C_{15,2}$ total ways to choose exactly three black balls.
+
+I have also heard these problems referred to as ``good/bad'' problems\footnote{A more technical name is ``hypergeometric problems'' which sounds cooler but more esoteric like most things in math whose names stem from ancient connections only history buffs remember. I had to use chatGPT to look it up but apparently hypergeometric series are an extension of geometric series in which the ratio of successive terms is not constant so people attached the prefix hyper which simultaneously conjures up images of geometric objects enthusiastically bouncing off walls and a Tool album cover.}: we have $N$ total items, $g$ of which are ``good'' (relative to our application) and the remaining $b=N-g$ of which are bad. We select $n$ items without replacement and want to know the probability that $x$ are good. The reasoning above implies that the answer is
+$$
+C_{g,x} C_{N-g,n-x}/C_{N,n}
+$$
+but instead of trying to remember that, I would rely on your head to reason them out. Try it, you just might like it.
+
+\begin{exercise}
+Suppose that a jar of skittles contains 10 orange, 15 green, 5 red, 5 purple, and 10 yellow. If we select 5 to eat, what is the probability that we get three green? What is the probability that we get at least three green?
+\end{exercise}
+
+\mn I chose green so that $g$ can stand for green instead of good if you think they're terrible. In this case, we need to choose 3 of the 15 green and 2 of the remaining 30 skittles to complete our sample so the probability of getting exactly three green is
+$$
+C_{15,3} C_{30,2}/C_{45,5}.
+$$
+
+\mn To get ``at least three'', you can do
+$$
+\sum_{k=3}^5 C_{15,k} C_{30,5-k}/C_{45,5}
+$$
+For other ``at least'' events it may be easier to use the Law of Complements though. For example, the complement of the event $A$ = ``at least one'' is $A^C$ = none so
+$$
+P(A) = 1 - P(A^C) = 1 - C_{30,5}/C_{45,5}
+$$
+which is easier to compute then
+$$
+\sum_{k=1}^5 C_{15,k} C_{30,5-k}/C_{45,5}
+$$
+
+
+\section*{Poker Hands}
+
+
+\mn How can we apply the above reasoning to five card poker hands? Here is one example.
+
+
+\begin{exercise}
+What is the probability of getting a full house (three of one rank and two of another) in a five card draw?
+\end{exercise}
+
+To answer the first, suppose we want to calculate the probability of getting three aces and two kings in a five card draw (one particular combination leadign to a full house). There are $C_{52,5}= 2,598,960$ total draws one can make. There are $C_{4,3}=4$ ways of drawing three aces and $C_{4,2}=6$ ways of getting two kings so the probability is $24/2598960$. To extend this and calculate the probability of a full house, note that getting three aces and two kings is one way to achieve this goal so we multiply the above number by how many different types of full houses we can get: $13 \times 12 = 156$. This yields  probability of $156 \times 24/2598960 \approx 0.001$.
+
+\mn You can find a comprehensive list of other Poker hand calculations in Section 1.5 of the book so I will not include all the details here.
+
+\section*{Additional Applications}
+
+Section 1.5 concludes with three interesting applications of good/bad problems to court cases, quality control, and capture-release experiments. All three are fun and we'll discuss at least one in class based on student interests. I want to conclude these notes with a personal inquiry which you are welcome to skip, but might help you in further wrapping your mind around good/bad counting principles.
+
+
+\section*{Suit Distributions and Kawaii Krush}
+
+\mn I am not much of one for bridge (despite the fact that my grandma was always trying to get me to play with her when I was younger), but one of the questions which the author interestingly brings up is in regard to the distribution of suits that come up when you deal 13 cards from a deck. For example, what is the probability that you get five of one suit, three of another, three of another, and two of another (a 5-3-3-2 distribution)? I mention this because the reasoning is similar to Farkle calculations:
+\begin{itemize}
+  \item First, you calculate the number of ways to choose one particular combination of values (eg. five hearts, three spades, three clubs, and 2 diamonds).
+  \item Second, you multiply by the number of ways to rearrange the 5-3-3-2 between suits.
+\end{itemize}
+For the first, there are $C_{13,5}$ ways to get five hearts, $C_{13,3}$ ways to get three spades (or clubs), and $C_{13,2}$ ways to get two diamonds. Multiplying these numbers together gives you the number of ways to get five hearts, three clubs and spades, and two diamonds. Second, there are $4!/2! = 6$ ways to rearrange the numbers 5-3-3-2 between suits and boom, you have it.
+
+\mn Why am I interested in this question? Well, last summer I was playing a card game called Kawaii Krush with my son. In this game, you are dealt eight cards from a funky deck that has 13 copies of each of 8 different foods (for a total of 104 cards) and six special cards. Let's ignore the six special ones for the moment because they complicates things. The goal is to have all of your eight cards be from the same food. One day he declared that if you get more than three of one type of food, then you have a lucky starting hand. Is this true?
+
+\mn To find this out, we need to figure out the probability that the maximum number of cards of any one suit is greater than three. There are obviously $C_{104,8}$ total combinations. Here are the possible distributions which would result in this outcome
+\begin{itemize}
+  \item (8,0,0,0,0,0,0,0)
+  \item (7,1,0,0,0,0,0,0)
+  \item (6,2,0,0,0,0,0,0)
+  \item (6,1,1,0,0,0,0,0)
+  \item (5,3,0,0,0,0,0,0)
+  \item (5,2,1,0,0,0,0,0)
+  \item (5,1,1,1,0,0,0,0)
+  \item (4,4,0,0,0,0,0,0)
+  \item (4,3,1,0,0,0,0,0)
+  \item (4,2,2,0,0,0,0,0)
+  \item (4,2,1,1,0,0,0,0)
+  \item (4,1,1,1,1,0,0,0)
+\end{itemize}
+Here are the respective outcome counts
+\begin{itemize}
+  \item $8 \times C_{13,8}$
+  \item $8 \times 7 \times C_{13,7} \times C_{13,1}$
+  \item $8\times 7 \times C_{13,6} \times  C_{13,2}$
+  \item $8 \times C_{7,2} \times  C_{13,6} \times 13^2$
+\end{itemize}
+Ok got tired of writing these out, but hopefully you get the point. Calculating these out in excel and adding together led to an answer of about 0.064 (actually the last two distributions above account for most adding up to 0.053). Guess he was right!
+
+
+
+
+
+
+
+\end{document} 

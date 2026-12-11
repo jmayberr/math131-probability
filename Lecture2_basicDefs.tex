@@ -1,0 +1,372 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx}
+%\usepackage{shortlst}
+\usepackage{color}
+\usepackage{enumerate}
+%\usepackage{multicol}
+\usepackage{sectsty}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{shapes,backgrounds}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{myheadings}
+\markright{Math 131, Section 1.1 Supplement}
+
+\def\firstcircle{(0,0) circle (1.5cm)}
+\def\secondcircle{(1,1.5) circle (1.5cm)}
+\def\thirdcircle{(0:2cm) circle (1.5cm)}
+\def\outerrecttwo{(-2,-3) rectangle (4,3)}
+\def\outerrectthree{(-2,-3) rectangle (4,3.5)}
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Basic Concepts and Definitions (Section 1.1 Supplement)}}
+\end{center}
+
+\section*{Introduction}
+
+\mn In last class, we played around with some die rolling examples in the game of Farkle and defined some basic probabilistic terms including outcomes, events, and sample space to complement the first part of Section 1.1 the book. These notes will provide a complement to the rest of 1.1. They are not meant to replace reading that section, only to provide some additional examples and clarification.
+
+\mn For motivation, let's start off by considering Question 2 from the Homework.
+
+\begin{exercise}
+It is believed that a certain bill has a 60\% chance of passing the House, an 80\% chance of passing the senate, and a 90\% chance of passing at least one of the two. What is the probability that the bill passes both the House and the Senate?
+\end{exercise}
+
+\mn We have two \emph{events} which must occur for a bill to pass:
+\begin{itemize}
+\item $H$ = the bill passes the house.
+\item $S$ = bill passes the senate.
+\end{itemize}
+We are also given two numbers described as \emph{probabilities} associated with each event: $P(H) = 0.6$ and $P(S)=0.6$. We can represent this information by a Venn Diagram in which the probabilities define the fraction of total area taken up by the two circles (not drawn to scale here):
+
+\begin{center}
+% Note that grid is from (-2,-3) to (4,3) for two venn
+%Center of A is (0,0). Center of B is (2,0)
+\begin{tikzpicture}
+    \draw \firstcircle node[above,xshift=-1.45cm,yshift=.75cm] {$H$};
+    \draw \thirdcircle node[above,xshift=1.45cm,yshift=.75cm] {$S$};
+    \draw \outerrecttwo;
+     \begin{scope}[fill opacity=0.1]
+      \clip \firstcircle;
+      \fill[gray] \thirdcircle;
+      \draw (1,0) node[above] {$x$};
+    \end{scope}
+    %\draw[thick,<-] (1,0) -- (1,2) node[above] {$A \cap B$};
+    \draw (0,-1.5) node[below] {$0.6$};
+    \draw (2,-1.5) node[below] {$0.9$};
+\end{tikzpicture}
+\end{center}
+
+\mn The shaded area in the middle ($x$) is what we want to find. We are also given that there is a 0.9 chance of the bill passing at least one of the two congressional bodies which tells us the combined area of the two circles should be 0.9. But from the figure above, it should also be clear that the combined area of the two circles is $0.6 + 0.8 - x$ so setting this equal to 0.9 and solving for $x=0.5$ yields the answer that 50\% of bills pass both houses.
+
+\section*{Probability Axioms}
+
+\mn Basic probability theory attempts to formalize problems like the one above into a sweeping theory based on three axioms\footnote{You may recall that an axiom is a statement whose truth is assumed without further justification. As in ``we hold these truths to be self-evident...''}. These axioms were developed by the great Russian mathematician Kolmogorov in the 1920s-1930s and are stated below. First, we need to recall a few definition from set theory
+
+\begin{itemize}
+  \item The intersection $A \cap B$ of two sets $A$ and $B$ is the set of all items in BOTH $A$ and $B$.
+  \begin{center}
+% Note that grid is from (-2,-3) to (4,3) for two venn
+%Center of A is (0,0). Center of B is (2,0)
+\begin{tikzpicture}
+    \draw \firstcircle ;
+    \draw \thirdcircle ;
+    \draw \outerrecttwo;
+     \begin{scope}[fill opacity=0.1]
+      \clip \firstcircle;
+      \fill[gray] \thirdcircle;
+    \end{scope}
+    \draw[thick,<-] (1,1) -- (1,2) node[above] {$A \cap B$};
+\end{tikzpicture}
+\end{center}
+  \item The union $A \cup B$ of two sets is the set of all items in at least one of the two sets (could be both).
+\begin{center}
+  \begin{tikzpicture}
+    \draw \firstcircle node[above] {$A$};
+    \fill[gray] \firstcircle;
+    \draw \thirdcircle node [above] {$B$};
+    \draw \outerrecttwo;
+    \fill[gray] \thirdcircle;
+    \draw (1,-2) node[above] {$A \cup B$};
+\end{tikzpicture}
+\end{center}
+\item The complement $A^C$ of a set is the set of all items NOT in the set
+ \begin{center}
+  \begin{tikzpicture}
+    \draw \outerrecttwo;
+    \fill[gray] \outerrecttwo;
+    \fill[white] (1,0) circle (1.5cm);
+    \draw (1,0) circle (1.5cm) node[above] {$A$};
+    \draw (1,-2.5) node[above] {$A^C$};
+\end{tikzpicture}
+\end{center}
+\end{itemize} 
+
+\mn Note that if $A$ and $B$ do not overlap (which we write as $A \cap B = \emptyset$ for the ``empty set''), then we say that $A$ and $B$ are \textbf{disjoint} or \textbf{mutually exclusive}.
+
+\begin{exercise}
+  Suppose that we roll a fair six sided dice. Let $A$ be the event that we roll an even number and $B$ the event that we get a number greater than 3. List the outcomes in the following event
+  \begin{itemize}
+    \item $A \cup B$
+    \item $A \cap B$
+    \item $(A \cup B)^C$
+  \end{itemize}
+\end{exercise}
+
+\mn $A \cup B = \{2,4,5,6\}$, $A \cap B = \{4,6\}$, and $(A\cup B)^C = \{1,3\}$. Note that $(A \cup B)^C = A^C \cap B^C$. The fact that this will always happen follows from a result called DeMorgan's Law. In words, ``the event that neither A nor B happen is the same as the event that A doesn't happen and B doesn't happen''. 
+
+\mn Probabilities are essentially ``areas'' that we attach to sets of outcomes in such a way that they conform with our intuition about how probabilities should work:
+\begin{itemize}
+\item The ``total area'' associated with ALL possible outcomes of a chance experiment is 1 (something must happen);
+\item ALL areas should be at least 0 (no negative probabilities); and
+\item If we add non-overlapping sets of outcomes together, the combined area is the sum of the individual areas.
+\end{itemize}
+
+Mathematically, we write these three statements out as follows\footnote{We are writing this out for finite sample spaces to simplify the third axiom. If $\Omega$ is infinite, then the third axiom becomes: If $A_i, i = 1,2,...$ is a sequence of \emph{pairwise disjoint events} (meaning no overlap between any two of them), then
+  $$
+  P\left(\bigcup_{i=1}^\infty A_i\right) = \sum_{i=1}^\infty P(A_i).
+  $$
+  Also note that if $\Omega$ is uncountable, the set of all subsets of $\Omega$ is ``too large'' for the stated definition to work and one has to define $P$ on certain subsets of the power set of $\Omega$ called sigma-algebras. Take graduate real analysis or probability to learn more about that!}
+\begin{definition}
+  Let $\Omega$ be a finite sample space. A probability measure $P$ is a function which assigns a real number $P(A)$ to every possible subset $A$ of $\Omega$. The assignments must satisfy the following three axioms:
+  \begin{enumerate}[(1)]
+  \item $P(\Omega) = 1$
+  \item $P(A) \geq 0 $ for all $A \subset \Omega$.
+  \item If $A, B$ are disjoint, then $P(A \cup B) = P(A) + P(B)$. 
+  \end{enumerate}
+\end{definition}
+
+\mn One quintessential example of a probability measure is the coin tossing model. In this case, $\Omega = \{H,T\}$ represents the possible outcomes of flipping a coin\footnote{Ignoring the rare possibilities that the coin evaporates into space or lands on its side.}. Any function which assigns $P(\Omega) = 1, P(H) = p, P(T) = 1-p$, and $P(\emptyset) = 0$ for some number $0 \leq p \leq 1$ is a probability measure. When $p =1/2$, this is a standard model for a fair coin toss. Otherwise, it can model a biased coin.
+
+\mn A slightly more complicated probability measure is the die rolling model. Let $\Omega = \{1,2,...,k\}$ for some positive integer $k$. When $k=6$, we could think of this as representing the outcome of a standard die, but since some of you might play D\&D, generalizing to other $k$ seems fun too. If you define a probability measure by setting $P(i) = 1/k$ for all $i = 1,2,...,k$ and then set $P(A) = |A|/k$ for any other subset $A$ of $\Omega$ where $|A|$ is the number of outcomes in $A$, then $P$ will be a probability measure. This is the standard ``equally likely outcomes'' model. In fact, you can even model biased dice choosing unequal numbers $p_i$ for $P(i)$ as long as $\sum_{i=1}^k p_i = 1$. 
+
+\section*{Addition Rule for two Events}
+
+\mn Now how do the axioms play out in our motivational example? Well, there the sample space $\Omega$ of all possible outcomes was the set of all bills which come before congress. $H$ was the subset which pass the house and the given percentages imply that $P(H) = 0.6$. $S$ was the subset of bills which pass the senate and $P(S) = 0.8$. $H \cup S$ is the set of all bills which pass at least one of the two and $P(H \cup S) = 0.9$....wait a second. Didn't we just say that for a probability measure $P(S\cup H) = P(S) + P(H)=1.4$ ? Ah, but that is only true if $S$ and $H$ are disjoint, meaning their circles do not overlap in the Venn Diagram. That is not the case here! For intersecting sets, we double count the intersection when adding their areas and hence, need to subtract it back out to get the combined area. Mathematically, this is called the \emph{addition rule}\footnote{To prove this follows from the axioms, right $A \cup B$ as a union of the disjoint sets $A\cap B, A \cap B^C, A^C \cap B$. Then by the third axiom
+$$
+P(A \cup B) = P(A\cap B) + P(A \cap B^C) + P(A^C \cap B)+P(A \cap B) - P(A \cap B) = P(A) + P(B) - P(A \cap B).
+$$
+}:
+$$
+P(A) + P(B) - P(A \cap B) = P(A \cup B).
+$$
+Practically, this is actually the reasoning we used to solve the problem above. It is a handy shortcut to venn diagram problems involving two sets. Another obvious rule to state before moving on that follows from conditions (1) and (3) above is the \emph{complement rule}:
+$$
+P(A^C) = 1 - P(A).
+$$
+This is just saying that if $A$ has a 60\% chance of occurring, then it has a 40\% chance of NOT occurring. We are basking in brilliance\footnote{But in all seriousness, we will see that this law provides an important method for computing the probabilities of certain events when the complement is simpler than the event itself.}.
+
+\begin{exercise}
+  At a popup event, 71\% of all vendors accept Venmo, 50\% accept Zell, and 30\% accept both. What is the probability that a randomly selected vendor will accept neither?
+\end{exercise}
+
+\mn To solve this, let $V,Z$ be the events that a random vendor accept Venmo or Zell respectively. Then
+$$
+P(V \cup Z) = P(V) + P(Z) - P(V \cap Z) = 0.71+0.5-0.3 = 0.91
+$$
+Since accepting neither is the complement of $Z \cup V$, its probability is $1- 0.91 = 0.09$.
+
+\section*{Examples with Three Events}
+
+\mn There are also general rules one can write out for three or more events\footnote{Look ahead to Section 2.4 on the Inclusion-Exclusion Formula which we will discuss later in the course if time permits.}, but its usually easier in such scenarios to draw it out with Venn Diagrams and fill in what you know.
+
+
+\begin{exercise}
+Suppose that a math department with 100 students is offering three upper division math courses in probability, real analysis, and algebra. 28 students would like to take probability, 26 would like to take analysis, and 16 would like to take algebra. Twelve students want to take both probability and analysis, six want to take both analysis and algebra, four want to take probability and algebra, and two want to take all three. How many students are not taking any classes?
+\end{exercise}
+
+
+\mn To solve this,  Let $E,F,G$ be the events of taking probability, analysis, and algebra. We can represent them in a Venn diagram as follows.
+
+\begin{center}
+\begin{tikzpicture}
+    \draw \firstcircle node[above,xshift=-1.45cm,yshift=.75cm] {$E$} node[below]{};
+    \draw \secondcircle node [above,yshift=1.5cm] {$F$} node[above]{} ;
+    \draw \thirdcircle node [above,xshift=1.45cm,yshift=.75cm] {$G$} node[below]{};
+    \draw (.2,.8) node{}; %n12
+    \draw (1,.4) node{}; %n123
+    \draw (1.8,.8) node{}; %n23
+    \draw (1,-.4) node{}; %n13
+    \draw \outerrectthree node[below,xshift=-3cm,yshift=-5.5cm]{};
+\end{tikzpicture}
+\end{center}
+
+There are eight disjoint sets represented here given by all of the possible intersections between sets and complements. We only are given one explicitly: $P(E\cap F\cap G) = 2/100$ so we can fill that one in (using percents instead of decimals because it is easier here)
+
+
+\begin{center}
+\begin{tikzpicture}
+    \draw \firstcircle node[above,xshift=-1.45cm,yshift=.75cm] {$E$} node[below]{};
+    \draw \secondcircle node [above,yshift=1.5cm] {$F$} node[above]{} ;
+    \draw \thirdcircle node [above,xshift=1.45cm,yshift=.75cm] {$G$} node[below]{};
+    \draw (.2,.8) node{}; %n12
+    \draw (1,.4) node{2}; %n123
+    \draw (1.8,.8) node{}; %n23
+    \draw (1,-.4) node{}; %n13
+    \draw \outerrectthree node[below,xshift=-3cm,yshift=-5.5cm]{};
+\end{tikzpicture}
+\end{center}
+
+\mn But we also know the two way-intersections, for example, $P(E\cap F) = 12/100$. Since $P(E \cap F) = P(E\cap F \cap G) + P(E \cap F \cap G^C)$, we can subtract to find the last term in this formula and do similar things for the other two intersections between two sets:
+
+ \begin{center}
+\begin{tikzpicture}
+    \draw \firstcircle node[above,xshift=-1.45cm,yshift=.75cm] {$E$} node[below]{};
+    \draw \secondcircle node [above,yshift=1.5cm] {$F$} node[above]{} ;
+    \draw \thirdcircle node [above,xshift=1.45cm,yshift=.75cm] {$G$} node[below]{};
+    \draw (.2,.8) node{10}; %n12
+    \draw (1,.4) node{2}; %n123
+    \draw (1.8,.8) node{4}; %n23
+    \draw (1,-.4) node{2}; %n13
+    \draw \outerrectthree node[below,xshift=-3cm,yshift=-5.5cm]{};
+\end{tikzpicture}
+\end{center}
+
+\mn Finally, using the ``full circle'' areas (for example, $P(E)=28/100$), we subtract again to get outer terms:
+
+ \begin{center}
+\begin{tikzpicture}
+    \draw \firstcircle node[above,xshift=-1.45cm,yshift=.75cm] {$E$} node[below]{14};
+    \draw \secondcircle node [above,yshift=1.5cm] {$F$} node[above]{10} ;
+    \draw \thirdcircle node [above,xshift=1.45cm,yshift=.75cm] {$G$} node[below]{8};
+    \draw (.2,.8) node{10}; %n12
+    \draw (1,.4) node{2}; %n123
+    \draw (1.8,.8) node{4}; %n23
+    \draw (1,-.4) node{2}; %n13
+    \draw \outerrectthree node[below,xshift=-3cm,yshift=-5.5cm]{};
+\end{tikzpicture}
+\end{center}
+
+\mn This means that the probability of a student taking at least one class is
+$$
+P(E \cup F \cup G) = (10+10+2+4+14+2+2+8)/100 = 0.5
+$$
+so half the student in the department aren't taking any of the three (a bad sign; next time I should choose more interesting numbers I guess).
+
+\mn As a more complicated example, here is a problem taken from one of the exams required to become an actuary (Exam P).
+
+\begin{exercise}
+An insurance agent offers their clients auto, homeowners, and renters insurance. The purchase of homeowners and renters insurance are mutually exclusive. The profile of agents is as follows
+
+\begin{enumerate}[(i)]
+\item 17\% of the clients have none of the products.
+\item 64\% have auto
+\item Twice as many have homeowners as renters.
+\item 35\% have two of the three products
+\item 11\% have homeowners but not auto.
+\end{enumerate}
+
+\mn What is the probability that a randomly selected client has both auto and renters insurance?
+
+\end{exercise}
+
+\mn To solve this, let's define $A,R,H$ to be the events that a randomly selected client has auto, renters/ or homeowner insurance, respectively. To practice with our new notation, here are all the givens rephrased using set notation:
+\begin{enumerate}[(i)]
+\item $P(A^C \cap R^c \cap H^C) = 0.17$
+\item $P(A) = 0.64$
+\item $P(H) = 2 P(R)$
+\item $P(A\cap R) + P(A \cap H) + P(H \cap R) - 2P(A\cap R \cap H) = 0.35$
+\item $P(H \cap A^C) = 0.11$.
+\end{enumerate}
+Note also that $P(H \cap R) = 0$ (which means $P(A \cap R \cap H) = 0$).
+
+
+\mn Our goal is to find $x=P(A \cap R)$ from the given information. In a three way Venn diagram, there are 8 different areas to consider based on three way intersections of events and compliments, two of which are 0, one of which is 0.17 by condition (i), one of which is 0.11 by v, and then there are three other unknowns $y,z,w$:
+
+\begin{center}
+\begin{tikzpicture}
+    \draw \firstcircle node[above,xshift=-1.45cm,yshift=.75cm] {$A$} node[below]{$w$};
+    \draw \secondcircle node [above,yshift=1.5cm] {$H$} node[above]{$0.11$} ;
+    \draw \thirdcircle node [above,xshift=1.45cm,yshift=.75cm] {$R$} node[below]{$z$};
+    \draw (.2,.8) node{$y$}; %n12
+    \draw (1,.4) node{0}; %n123
+    \draw (1.8,.8) node{0}; %n23
+    \draw (1,-.4) node{$x$}; %n13
+    \draw \outerrectthree node[below,xshift=-3cm,yshift=-5.5cm]{0.17};
+\end{tikzpicture}
+\end{center}
+
+\mn Now lets peel it down some more. Statement iv is actually: $x+y = P(A\cap R) + P(A \cap H) = 0.35$. That also means by ii that
+$$
+w = 0.64 - 0.35 = 0.29.
+$$
+Ok, three unknowns. From i combined with the above fact that $x+y=0.35$,
+$$
+0.29+y+0.11+x+z= 0.83 \rightarrow z = 0.08.
+$$
+And then there were two. The last condition we haven't used is that $P(H) = 2 P(R)$ so
+$$
+0.11 + y = 2(0.08+x)
+$$
+Plugging in $y=0.35-x$, we get $x =0.1$.
+
+
+\mn The key to solving these types of complicated three event problems is that you have to nail down all eight of those three way intersections using the given info. There is always the condition that the total probability is 1 so you need seven other ``linearly independent\footnote{Not gonna attempt to define this here but take linear algebra if you haven't already to find out more.}'' pieces of information to solve the problem.
+
+\mn There are ways to draw Venn Diagrams of four or even more sets, but not, in general, with concentric circles. If you have a problem involving four sets, look for disjoint events to simplify your life. In such problems you have $2^4 = 16$ four way intersections to nail down so you essentially need 16 conditions (including the always present law of total probability)! Otherwise, may the odds be in your favor!
+
+
+%\section*{Classwork}
+%
+%\mn Complete the following Sample Exam P problems:
+%
+%\begin{center}
+%  \includegraphics[width=5in]{actVenn1.jpg}
+%\end{center}
+%
+%% Solution is 37
+%\begin{center}
+%  \includegraphics[width=5in]{actVenn2.jpg}
+%\end{center}
+
+% x=0.1
+
+
+
+
+
+\end{document} 

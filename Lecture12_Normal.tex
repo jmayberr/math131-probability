@@ -1,0 +1,337 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Named Continuous Distributions}}
+\end{center}
+
+
+
+\section*{Introduction}
+
+\mn Just like with discrete distributions, there are some classes of continuous distributions which arise so often they warrant their own names. The end of Section 3.1 and first part of 3.2.1 discuss four such examples, all of which are useful for modeling. We'll discuss three in these notes: Uniform, Exponential, and Normal. The fourth, power laws, will show up in the homework.
+
+\mn When we define a class of named continuous distributions, we can do so in two equivalent ways
+\begin{itemize}
+  \item By giving the pdf
+  \item By giving the cdf
+\end{itemize}
+We'll typically start with the first and integrate to get the second although we'll see in some cases, explicit formulas are not possible. Also, in many cases, the support of a distribution (that is the set of nonzero values for its pdf) is a subset of real numbers. In such cases, we'll just state the formula for the pdf over the set of values where it is positive. You can assume it is 0 elsewhere.
+
+\section*{The Uniform Distribution}
+
+We already saw a special case of this one in our use of rand. Rand generates a random number between 0 and 1 thus simulating a draw from a random variable with pdf
+$$
+f(x) = 1, \; 0 \leq x \leq 1.
+$$
+In other words the pdf for a Uniform is flat. This is because we don't want to be biased towards any particular region of our range; hence the name uniform. In general, a Uniform$[a,b]$ random variable is one whose density is constant over the interval $[a,b]$ and 0 elsewhere. Since the total area must be one, this means the pdf is
+$$
+f(x) = \frac{1}{b-a}, \, a \leq x \leq b.
+$$
+The cdf is then
+$$
+F(x) = \int_a^x (b-a)^{-1} \, dx = \frac{x-a}{b-a}, \, a \leq x \leq b.
+$$
+There is not too much more to say about this one for now and any applications we might discuss are pretty trivial like ``A bus' arrival time is uniformly distributed between 0 and 10 minutes after the hour. What's the probability it will arrive less than three minutes after the hour?''. This would be Uniform with $a=0, b=10$ and we can use the cdf to get the answer
+$$
+F(3) = (3-0)/(10-0)  = 0.3
+$$
+which is an overkill use of formulas because you already knew that.
+
+
+\section*{Exponential Distribution}
+
+Returning to Horsekick deaths (try to work that segue into your next conversation), suppose that instead of looking at the number of deaths per corps-year, we want to model the time between successive deaths. This is now a continuous variable because time is continuous. A table is not so useful in such situations because there are too many possible values to list. Instead we typically bin values into ranges (eg. 0-0.25, 0.25-0.5, etc) and count the number of observations in each bin. A \textbf{histogram} is a common graphical tool for displaying this information. Here's one for times between successive deaths in the horsekick simulation:
+
+\begin{center}
+  \includegraphics[width=5in]{exp1.jpg}
+\end{center}
+
+\mn The shape decays exponentially fast from the peek near 0 so a reasonable pdf to describe this data might be
+$$
+f(t) = c e^{-\lambda t}
+$$
+for $t \geq 0$ where $c, \lambda > 0$. Actually, $c= \lambda$ because otherwise it wouldn't be a pdf (check this). We'll talk more about how to choose $\lambda$ for a given dataset in the next module, but here is the fit for horsekick deaths -- not too bad:
+
+\begin{center}
+  \includegraphics[width=5in]{exp2.jpg}
+\end{center}
+
+\mn You can actually justify why the exponential works so good in this scenario by going back to Poisson. If $\lambda$ is the average number of deaths per year, then the number of deaths that occur in some time $t$ is a Poisson random variable\footnote{This argument can be made using the same discretization argument we used in the Poisson note where we split up the interval $\lambda t$ into $n$ pieces and let $n \to \infty$.} with parameter $\lambda t$ so
+$$
+P(\text{Wait longer than $t$ for next death}) = P(\text{No deaths in [0,t]}) = e^{-\lambda t}.
+$$
+By the law of complements, this means that cdf for the waiting time is $1- e^{-\lambda t}$ and therefore the pdf is
+$$
+\frac{d}{dt} (1-e^{-\lambda t}) = \lambda e^{-\lambda t}.
+$$
+Note that since $\lambda$ was the mean number of events per unit of time, one can think of it as the rate at which events occur. In fact, its useful to note that the cdf of an exponential random variable is
+\[
+F(t) = 1-e^{-\lambda t}
+\]
+for future reference.
+
+\mn The exponential distribution is often used as a distribution for the waiting times between events because of this reasoning. For example, many books will have a problem along the following lines:
+
+\begin{quote}
+  The lifetime of an automobile tire in years is exponentially distributed with rate $\lambda = 1/3$. What is the probability that a tire lasts more than three years?
+\end{quote}
+
+\mn If the assumption of an exponential distribution is true, then letting $T$ be the lifetime of a tire we have
+\[
+P(X > 3) = 1-P(X \leq 3) = 1-(1-e^{-3(1/3)}) = e^{-1} \approx 0.367.
+\]
+
+\mn However, the assumption of exponential lifetimes for things like tires does not always seem reasonable to me because of the following fact known as the memoryless (or lack of memory) property for exponential random variables which states the following: If $T$ is an exponential random variable with parameter $\lambda$, then
+$$
+P(T > t+s \given T>s) = P(T > t)
+$$
+for any $s,t > 0$. To explain this, note that the left side is the probability that $T$ lasts for an additional $s$ units of time given that it has already lasted for $t$ units of time and by the definition of conditional probability is equivalent to
+  $$
+  P(T > t+s \given T>s) = \frac{P((T > t+s) \cap (T>t))}{P(T > t)}
+  $$
+Since the event $T>t+s$ is a subset of $T > t$ (if it lasts longer than $t+s$ then it definitely lasts longer than $t$), the numerator is just $P(T>t+s)$. Using the formula for the cdf of an exponential, we can calculate
+\[
+P(T > t+s) = 1 - P(T \leq t+s) = 1 - (1-e^{-\lambda(t+s)}) = e^{-\lambda(t+s)}
+\]
+and similarly,
+\[
+P(T > t) = e^{-\lambda t}
+\]
+Therefore,
+  $$
+  P(T > t+s \given T>s) =  e^{-\lambda(t+s)}/e^{-\lambda t} = e^{-\lambda s} = P(T>s)
+  $$
+
+\mn The meaning of all this is that if one assumes an exponential distribution, then one must be able to justify the following types of statements: the conditional probability that a tire fails in year three given that it is two years old is the same as the probability that it fails in the first year. For tires and other objects subject to entropy, this seems wrong. However, as counterintuitive as it may sound, this sort of assumption DOES hold for things like radioactive decay\footnote{I know I have seen data from Geiger's 1920s experiments presented along these lines.}. It also seem to work well enough with examples like time between rare events due to connections with Poisson. The histogram below shows the time between earthquakes in days for all earthquakes of magnitude 6 or greater (1970-2009) along with an exponential fit.
+
+\begin{center}
+  \includegraphics[width=4in]{quakes_fit.jpg}
+\end{center}
+
+\section*{Exercises Part 1}
+
+\begin{enumerate}[(1)]
+  \item Suppose a bus arrives at your stop uniformly at random between 7:00 and 7:30 am.
+  \begin{enumerate}[(a)]
+    \item If you arrive at 7:10, what is the probability you miss the bus?
+    \item If you arrive at 7:10 and a friend tells you the bus has not yet arrived, what is the probability that it will arrive in the next five minutes? Hint: Use the definition of conditional probability.
+    \item Suppose that the arrival times on different days are independent and that you always arrive at 7:10. Let $X$ be the number of times you miss the bus in the next five days. What are the pmf and expected value of $X$? Hint: Think binomial
+  \end{enumerate}
+  \item The exponential distribution often shows up in queueing theory where one studies service times of customers. Suppose that a particular call center, the service times of customers are exponentially distributed with a rate of $\lambda = 0.2$ people per minute.
+      \begin{enumerate}[(a)]
+       \item What is the probability that a customer will wait longer than 10 minutes?
+       \item What is the probability that a customer will wait longer than 10 minutes given they have already been waiting for five minutes?
+       \item The median of a continuous random variable is defined as the value of $x$ such that $P(X \le x) = 0.5$. Find the median wait time.
+      \end{enumerate}
+  \item Suppose that $T$ is a random variable representing the lifetime of an object or individual. In survival analysis, two key quantities are
+  \begin{enumerate}[(i)]
+  \item The hazard rate function $h(t)$ defined as the instantaneous rate of death:
+      $$
+        h(t) = \lim_{\Delta t \to 0} \frac{P(t < T < t + \Delta t \given T > t)}{\Delta t}
+      $$
+  \item The median lethal time (LT50) defined as the time when the cdf of $T$ reaches 1/2 or the solution $m$ to the equation
+  $$
+  P(X \leq m) = 1/2
+  $$
+  \end{enumerate}
+  Calculate the hazard rate function and LT50 for an $\exp(\lambda)$ random variable.
+%  \item Let $X \sim \exp(\lambda)$ and define $Y$ to be the smallest integer greater than or equal to $X$ (so if $0 < X \leq 1$, then $Y = 1$; if $1 < X \leq 2$, then $Y = 2$, etc...). Find a formula for $P(Y = y), y = 1,2,3...$ Does the distribution look familiar?
+\end{enumerate}
+
+
+\section*{Motivation for the Normal Distribution}
+
+\mn By far the most ubiquitous continuous distribution is the normal distribution, sometimes referred to as ``the bell curve\footnote{Not to endorse the messages of the book by this title.}'' or Gaussian distribution.
+
+\mn To see why the normal distribution is so prevalent, suppose that we toss a die $n$ times and let $X_n$ be the sum of the rolls. What is going to happen to the distribution of $X_n$ as we increase $n$? The figure below shows the results of a simulation:
+
+\begin{center}
+  \includegraphics[width=5in]{die_rolls.jpg}
+\end{center}
+
+\mn When $n=1$, the distribution is flat since the results is equally likely to be any of the integers 1 through 6. With $n=2$, we already see a ``centering'' phenomenon occurring where we are now more likely to have sums in the middle of the range of possible values (integers 2-12) and less likely to see extremes (eg. 2 or 12). Why? Because extremes now require both dice to be high or low which is less likely to happen. As we increase $n$ further to $n=10$, we never even see the most extreme possible values (10 or 60) and we get a smoother trailing off from the center value of 35. Finally, increasing to $n=100$ and ignoring the random fluctuations in bar heights, we start to see a smoother, almost continuous distribution of possible values. The distribution that emerges is called a normal distribution and the next section will explore its properties.
+
+\section*{Defining a new normal}
+
+\mn We start with what is commonly called the \emph{standard normal} or $z$-distribution. A random variable $Z$ has a standard normal distribution if it has pdf
+$$
+\varphi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^2/2}, \quad -\infty < z < \infty.
+$$
+Our first activity in class will be derive various properties of this distribution
+
+\begin{exercise}
+Show the following.
+\begin{itemize}
+  \item $\varphi(z)$ is a valid pdf: $\int_{-\infty}^\infty \varphi(z) \; dz = 1$
+  \item $\varphi(z)$ has a maximum at $z=0$ and critical points at $\pm 1$.
+  \item $\varphi(z)$ is symmetric about 0 ($P(Z>z) = P(Z<-z)$ for all $z$) and therefore, $P(Z<0) = 1/2$.
+\end{itemize}
+\end{exercise}
+
+
+\mn $Z$ follows the ``empirical rules of thumb'': $P(-1 < Z < 1) \approx 0.68$ and $P(-2 < Z < 2) \approx 0.95$. While there are no explicit formulas for computing $\int_a^b \varphi(z) \; dz$, most software has a built in package for computing the \emph{cumulative distribution function} (cdf)
+      $$
+      \Phi(z) = \int_{-\infty}^z \varphi(t) \; dt
+      $$
+as well as the inverse cdf
+      $$
+      z = \Phi^{-1}(p)
+      $$
+for probabilities $0 \leq p \leq 1$. The value of
+$$
+\Phi^{-1}(p)
+$$
+is often called the $100\times pth$ percentile (or $p$-\emph{quantile}) because it is the cutoff for the lowest $100 \times p$\% of possible values. The list below provides such functions for standard software (in the order $\Phi(z)$ and $\Phi^{-1}(p)$):
+\begin{itemize}
+  \item Excel: NORM.S.DIST(z, TRUE) and NORM.S.INV(p, TRUE)
+  \item Matlab: normcdf(z) and norminv(p)
+  \item Python (scipy.stats package): norm.cdf(z) and norm.pdf(q)
+  \item R: pnorm(z) and qnorm(p)
+\end{itemize}
+The old school and Math 37 way is to use tables like the one in the appendix. Using this table, one could tell that
+$$
+\Phi(1) \approx 0.8413
+$$
+and
+$$
+\Phi^{-1}(0.9495) = 1.64.
+$$
+(The latter also means that $\Phi^{-1}(0.95)=$ 95th percentile is somewhere between 1.64 and 1.65; using software, we can get a more exact answer of $1.6448536269514722 \approx 1.645$).
+
+\section*{Applications: General Normal Distribution}
+
+\mn In most applications of normal distributions, the random variable of interest has a non-standard normal distribution which means that it follows the same bell-shaped distribution, but shifted with a center at $\mu$ and scaled so that the inflection points are at $\mu \pm \sigma$. For reasons which will become clear later, we call $\mu$ the mean and $\sigma$ the standard deviation. For now, thinking of $\mu$ as the center and $\sigma$ as a measure of the spread (a larger value will correspond to a ``fatter'' curve with inflection point further out from the center). We define a random variable $X$ to have a normal distribution with mean $\mu$ and standard deviation $\sigma$ (and write $X \sim N(\mu,\sigma)$) if it has pdf
+$$
+f(x) = \frac{1}{\sigma \sqrt{2\pi}} \, e^{-(x-\mu)^2/(2\sigma^2)}, \, -\infty < x < \infty
+$$
+The figure below compares the graphs for multiple values of $\mu$ and $\sigma$:
+
+\begin{center}
+  \includegraphics[width=5in]{normcomp.jpg}
+\end{center}
+
+
+\mn To calculate probabilities associated with non-standard normals, let's look at the relationship with the standard normal. If $X \sim N(\mu,\sigma)$, define
+$$
+Z = (X-\mu)/\sigma
+$$
+Then
+\beqax
+P(Z \leq z) &=& P(X \leq \sigma z + \mu) \\
+&=& \int_{-\infty}^{\sigma z + \mu} \frac{1}{\sigma \sqrt{2\pi}} \, e^{-(x -\mu)^2/(2\sigma^2)} \, dx \\
+&=&  \int_{-\infty}^{z} \frac{1}{\sqrt{2\pi}} \, e^{-u^2/2} \, du  \\
+&=& \Phi(z)
+\eeqax
+where in the second to last line we have made the substitution $u = (x-\mu)/\sigma, \; du = dx/\sigma$.  Therefore, the transformed random variable $Z$ has a standard normal distribution and we could use tables or cdf functions to compute probabilities associated with $X$.
+
+\mn One classic example of a normally distributed random variable is the IQ of a randomly selected person. IQ scores are set up so that the mean is 100 and the standard deviation is 15. So letting $X$ denote the IQ score of a randomly selected person, $X \sim N(100,15)$. The probability that a random person has an IQ score of greater than 130 is
+$$
+P(X > 130) = P(Z > (130-100)/15) = 1 - \Phi(2) \approx 0.023.
+$$
+The probability of having an IQ score between 90 and 110 is
+$$
+P(90 < X < 110) = P(-2/3 < Z < 2/3) = \Phi(2/3) - \Phi(-2/3) \approx 0.495.
+$$
+Percentiles of IQ scores can be found using the inverse cdf. For example, the 90th percentile is the value of $x$ such that
+$$
+P(X \leq x) = 0.9
+$$
+or equivalently,
+$$
+\Phi((x-100)/15) = 0.9 \Longleftrightarrow (x-100)/15 = \Phi^{-1}(0.9) \approx 1.28.
+$$
+Solving for $x$ yields $x\approx 119$.
+
+\section*{Exercises Part 2}
+
+\mn Here are some more practice problems to play around with:
+
+\begin{enumerate}[(1)]
+  \item Assuming that the length (in days) of human gestation is normally distributed with an expected value of 266 days and a standard deviation of 16 days (as Google AI seems to think), what is the probability that a random pregnancy lasts more than 280 days?
+  \item Fastest driving speeds of Math 37 students are approximately normal with a mean of 85 mph and a standard deviation of 25 mph. About what percentage of students have driven faster than 70 mph?
+  \item The Perceived Stress Scale (PSS) is a 10-question survey designed to measure stress score with higher scores indicated higher stress. The mean score is 13 and the standard deviation is around 6.4. What is the 90th percentile of stress scores?
+  \item The working lifetime, in years, of a particular model of bread maker is normally distributed with mean 10 and variance 4. Calculate the 25th percentile of the working lifetimes.
+  \item Professor X wants to curve their exam so that an equal number of students get As, Bs, Cs, Ds, and Fs. If the mean score is 70 and the standard deviation is 10, what should be the cutoff for an A? How about a B?
+  \item In 1982, Abby's mother scored in the 93rd percentile on the math portion of the SATs. The mean score that year was 503 with a variance of 6904. In 2008 Abby got the same score her mother had got 26 years earlier, but the mean this year was 521 with a variance of 10201. Assuming that SAT scores are normally distributed, calculate the percentile of Abby's score.
+  \item (Exam P) An insurance company's annual profit is normally distributed with mean 100 and variance 400. Determine the probability that the company's profit in a year is at most 60, given that the profit in the year is positive.
+  \item (Exam P) The profits of life insurance companies A and B are normally distributed with the same mean. The variance of company B's profit is 2.25 times the variance of company A's profit. The 14th percentile of company A's profit is the same as the $p$th percentile of company B's profit. Calculate $p$.
+\end{enumerate}
+
+
+
+\section*{Appendix: Normal Table}
+
+\begin{center}
+    \includegraphics[scale=0.7]{ztable.jpg}
+\end{center}
+
+
+
+
+
+
+
+
+
+\end{document} 

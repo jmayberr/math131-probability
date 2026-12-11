@@ -1,0 +1,317 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx}
+%\usepackage{shortlst}
+\usepackage{color}
+\usepackage{enumerate}
+%\usepackage{multicol}
+\usepackage{sectsty}
+\usepackage{url,hyperref}
+\usepackage{tikz}
+\usetikzlibrary{shapes,backgrounds}
+\sectionfont{\large}
+\usepackage{booktabs}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+\newcommand{\xyz}[1]{{\color{blue} #1}}
+%\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+\def\firstcircle{(0,0) circle (1.5cm)}
+\def\secondcircle{(1,1.5) circle (1.5cm)}
+\def\thirdcircle{(0:2cm) circle (1.5cm)}
+\def\outerrecttwo{(-2,-3) rectangle (4,3)}
+\def\outerrectthree{(-2,-3) rectangle (4,3.5)}
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{myheadings}
+\markright{Math 131, 10-24}
+
+\begin{document}
+
+
+\begin{center}
+ {\Large {\bf Math 131 - Joint, Marginal, and Conditional Distributions for Discrete Random Variables}}
+\end{center}
+
+\mn \textbf{Note:} We are backtracking in the book a little and these notes are a supplement to part of Section 3.5. That section covers joint distributions for discrete and continuous variables. We'll focus just on discrete random variables in these notes and cover the continuous case next week.
+
+
+\section{Joint Distributions}
+
+\mn Thus far, we have only talked about probability distributions in univariate settings where there is one source of randomness. Univariate distributions are described by either the pmf, cdf, or pdf, of a single random variable. But probability, like life, gets even more interesting when you talk about relationships between random variables. In Module 5, we'll focus on multivariate distributions where we have more than one source of randomness (or at least more than one measurement).
+
+\mn Recall the following survey data on Math 37 students from fall 2023 that could be broken down in the following way (here $C$ is the event that a student is a college athlete and $S$ is the event that the student is afraid of spiders):
+
+\begin{center}
+\begin{tabular}{l|cc|c}
+
+  % after \\: \hline or \cline{col1-col2} \cline{col3-col4} ...
+   & $S$ & $S^C$ & Total \\
+     \hline
+  $C$ & 0.06 & 0.07 & 0.13 \\
+  $C^c$& 0.45 & 0.42 & 0.87 \\
+  \hline
+  Total & 0.51 & 0.49 & 1 \\
+
+\end{tabular}
+\end{center}
+
+\mn Now that you have a BS in random variables, we can reframe this in that language by defining $X$ to be 1 if the student selected is an athlete and 0 otherwise while $Y$ will be 1 if the student is afraid of spiders and 0 otherwise.  The table above then becomes:
+
+\begin{center}
+\begin{tabular}{l|cc|c}
+
+  % after \\: \hline or \cline{col1-col2} \cline{col3-col4} ...
+   & $Y=1$ & $Y=0$ &  \\
+     \hline
+  $X=1$ & 0.06 & 0.07 & 0.13 \\
+  $X=0$& 0.45 & 0.42 & 0.87 \\
+  \hline
+  Total & 0.51 & 0.49 & 1 \\
+
+\end{tabular}
+\end{center}
+
+\mn The numbers in the middle of the table describe what we call the \textbf{joint distribution} of $X,Y$. More generally, the joint distribution of two random variables $X,Y$ is the set of all numbers $p(x,y) = P(\{X=x\} \cap \{Y=y\})$ where $(x,y)$ range over all possible values of $X,Y$. For example, the table says that $p(1,1) = 0.06$ while $p(0,1) = 0.45$. Notice that
+$$
+\sum_{x=0}^1 \sum_{y=0}^1 p(x,y) = 1
+$$
+which indicates that we have a valid probability distribution.
+
+% Heat map example here?
+
+
+\section{Marginal, Conditional Distributions, and Independence}
+
+\mn Taking row or column totals from the table give the univariate distributions of $X$ or $Y$, respectively. These are called the \textbf{marginal distributions} $p_X(x)$ and $p_Y(y)$. For example, the marginal distribution of $X$ is given by the two numbers
+$$
+p_X(1) = P(X=1) = 0.13, \; p_X(0) = P(X=0) = 0.87.
+$$
+Notice that they are obtained by keeping the variable of interest fixed and summing the joint distribution over the other variable. For example,
+$$
+p_X(x) = P(X=x) = \sum_{y=0}^1 p(x,y)
+$$
+for $x=0,1$ while
+$$
+p_Y(y) = P(Y=y) = \sum_{x=0}^1 p(x,y).
+$$
+This is pretty obvious from the table, but it will help to think of them this way when we talk about continuous distributions.
+
+
+\mn The final new type of distribution we'll define in these notes is the \textbf{conditional distribution} of a random variable. The conditional distribution of $X$ given $Y=y$ is defined as the set of probabilities
+$$
+P(X=x \given Y=y) = p(x,y)/P(Y=y) = p(x,y)/p_Y(y).
+$$
+For example, if we are given that $Y=0$ above, then the conditional distribution of $X$ is
+$$
+P(X=1 \given Y=0) = 0.07/0.49 \approx 0.14, \; P(X=0 \given Y=0) = 0.42/0.49 \approx 0.86.
+$$
+On the other hand, if $Y=1$, the conditional distribution of $X$ is
+$$
+P(X=1 \given Y=1) = 0.06/0.51 \approx 0.12, \; P(X=0 \given Y=1) = 0.45/0.51 \approx 0.88.
+$$
+
+\mn The fact that the conditional distribution of $X$ depends on the value of $Y$ in this case means that $X,Y$ are \textbf{dependent}; knowing the value of $Y$ changes the likelihoods associated with the values of $X$. Recall that events $A,B$ are \textbf{independent} if $P(A \cap B) = P(A)P(B)$. We extend this to random variables by requiring the joint probabilities are equal to the product of the marginals:
+$$
+p(x,y) = P(\{X=x\} \cap \{Y=y\}) = P(X=x)P(Y=y)=p_X(x) p_Y(y)
+$$
+for all $x,y$. The $X,Y$ above are close to\footnote{In probability theory, we require exact matches but in statistics, we use the $\chi^2$ test of independence to see if they deviate significantly from independence. More on this in Math 37 or 132.}, but not exactly independent because, for example,
+$$
+p(1,1) = 0.06 \neq 0.0663 = (0.13)(0.51) = P(X=1)P(Y=1).
+$$
+
+\mn We can extend this concept beyond two random variables as well. For example, if we have random variables $X_1,...,X_n$, then they are independent if
+$$
+P(X_1=x_1,X_2=x_2,...,X_n=x_n) = \prod_{i=1}^n P(X_i=x_i)
+$$
+for all possible values $x_1,...,x_n$. We'll talk about this more in Math 132, but for now store it away under stuff to look into.
+
+
+\section*{Multinomial Distributions}
+
+\mn We encountered an example of a joint distribution for more than two variables back in Module 1 when we talked about multinomial problems. For example, suppose that we roll five dice and want to know the probability of getting three 6s and two 5s (game that starts with an F anyone?) Then we are counting two random variables: $X = $ the number of 6s, and $Y =$ the number of 5s, and they are dependent (getting five 6s would mean you must get no 5s for example). To compute the desired probability, we argue in two steps. First, the probability of getting any particular sequence of three 6s and two 5s is
+$$
+(1/6)^3(1/6)^2.
+$$
+Second we figure out how many such sequences are possible. If we represent a 6 with an S and a 5 with an F. Then there are
+$$
+\frac{5!}{3!2!}
+$$
+ways to rearrange the letters SSSFF (think MISSISSIPPI rearrangement type problem). Therefore, the probability of getting three 6s and two 5s is
+$$
+\frac{5!}{3!2!}(1/6)^3(1/6)^2.
+$$
+One could similarly go through and write out the joint probabilities of all possible combinations $(x,y)$ for the 6s and 5s. Here they are if you must know.
+
+
+\begin{table}[h]
+    \centering
+    \caption{Joint Distribution of $X$ (Number of 6s) and $Y$ (Number of 5s)}
+    \begin{tabular}{ccccccccc}
+        \toprule
+        $X \backslash Y$ & 0 & 1 & 2 & 3 & 4 & 5 \\
+        \midrule
+        0 & $\frac{4^5}{6^5}$ & $5 \cdot \frac{4^4}{6^5} \cdot \frac{1}{6}$ & $10 \cdot \frac{4^3}{6^5} \cdot \left(\frac{1}{6}\right)^2$ & $10 \cdot \frac{4^2}{6^5} \cdot \left(\frac{1}{6}\right)^3$ & $5 \cdot \frac{4^1}{6^5} \cdot \left(\frac{1}{6}\right)^4$ & $\frac{1}{6^5}$ \\
+        1 & $5 \cdot \frac{4^4}{6^5} \cdot \frac{1}{6}$ & $10 \cdot \frac{4^3}{6^5} \cdot \left(\frac{1}{6}\right)^2$ & $10 \cdot \frac{4^2}{6^5} \cdot \left(\frac{1}{6}\right)^3$ & $5 \cdot \frac{4^1}{6^5} \cdot \left(\frac{1}{6}\right)^4$ & $\frac{1}{6^5}$ & 0 \\
+        2 & $10 \cdot \frac{4^3}{6^5} \cdot \left(\frac{1}{6}\right)^2$ & $10 \cdot \frac{4^2}{6^5} \cdot \left(\frac{1}{6}\right)^3$ & $5 \cdot \frac{4^1}{6^5} \cdot \left(\frac{1}{6}\right)^4$ & $\frac{1}{6^5}$ & 0 & 0 \\
+        3 & $10 \cdot \frac{4^2}{6^5} \cdot \left(\frac{1}{6}\right)^3$ & $5 \cdot \frac{4^1}{6^5} \cdot \left(\frac{1}{6}\right)^4$ & $\frac{1}{6^5}$ & 0 & 0 & 0 \\
+        4 & $5 \cdot \frac{4^1}{6^5} \cdot \left(\frac{1}{6}\right)^4$ & $\frac{1}{6^5}$ & 0 & 0 & 0 & 0 \\
+        5 & $\frac{1}{6^5}$ & 0 & 0 & 0 & 0 & 0 \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:joint_distribution}
+\end{table}
+
+\mn Of course in this case, it's probably easier to write this as a formula:
+$$
+P(X=x, Y=y) = \frac{5!}{x!y!(5-x-y)!} (1/6)^x(1/6)^y(4/6)^{5-x-y}
+$$
+for $0 \leq x \leq 5, 0 \leq y \leq 5-x$. 
+
+
+\mn In general, if we have an experiment with $m$ possible outcomes and let $X_i$ be the number of times that outcome $i$ occurs in some fixed number of independent experiments $n$, the vector of random variables $(X_1,...,X_m)$ is said have a multinomial distribution. If $p_i$ is the probability of getting outcome $i$ on any given experiment, then
+$$
+P(X_1=x_1, X_2=x_2,...,X_m = x_m) = \frac{n!}{x_1!\cdots x_m!} p_1^{x_1}\cdots p_m^{x_m}
+$$
+gives a formula for the joint distribution provided that all the $x_ \geq 0$ and $\sum x_i = n$. 
+
+\section*{Conditioning}
+
+\mn A lot of problems involving discrete bivariate distributions, like the multinomial problem above, rely more on basic probability skills than on any new facts about bivariate distributions. Still, the language can be helpful for thinking about these problems in different ways.
+
+\mn Another example is an argument called \emph{conditioning}, which is really just our old friend, the Law of Total Probability, in disguise. To illustrate this idea, suppose we roll a fair four-sided die and then toss a number of coins equal to the result. Let $X$ be the number rolled and $Y$ the number of heads observed. The value of $Y$ depends on $X$, so to determine its distribution, we need the conditional distribution of $Y$ given $X$.
+
+\mn For instance, to find the probability of getting exactly two heads, we can condition on $X$ as follows:
+
+\[
+P(Y = 2) = \sum_{x=1}^4 P(Y=2 \given X=x)P(X=x) = \sum_{x=1}^4 P(Y=2 \given X=x) (1/4)
+\]
+Now the conditional distribution of $Y$ given that $X=x$ is Bin($x$,$1/2$) because if $X=x$, we toss $x$ coins each of with is a heads with probability $1/2$ so
+$$
+P(Y=2 \given X=x) = \binom{x}{2}(1/2)^2(1/2)^{x-2} = \binom{x}{2} (1/2)^x.
+$$
+These numbers are 0, 0.25, 0.375, and 0.375 for $x=1,2,3$ and 4, respectively so plugging all this into the formula above gives
+\[
+P(Y=2) = 0.25.
+\]
+
+
+\mn A more complicated example of conditioning is in ``thinning'' a Poisson random variable. Suppose that the number of customers $N$ which enter a store in a given hour is a Poisson random variable with mean $\lambda$ and that each customer independently results in a sale with probability $p$. If we let $X$ be the number of sales, then we can compute the pmf of $X$ by conditioning on $N$:
+\[
+P(X=x) = \sum_{n=x}^\infty P(X=x \given N=n) P(N=n).
+\]
+Note that sum starts at $n=x$ because you have to have at least $n$ customers to get $x$ sales. The conditional distribution of $Y$ given that $N=n$ is Bin($n,p$) so
+$$
+P(X=x \given N=n) = \binom{n}{x} p^x (1-p)^{n-x}
+$$
+while
+$$
+P(N=n) = e^{-\lambda} \lambda^n/n!
+$$
+Substituting this into the formula for $P(X=x)$ above, factoring out shit that doesn't depend on the summation index, and cancelling the $n!$ we get
+\[
+P(X=x) = \frac{e^{-\lambda} p^x}{x!} \sum_{n=x}^\infty \lambda^n \frac{(1-p)^{n-x}}{(n-x)!}
+\]
+Now we do some typical algebraic trickery and rewrite $\lambda^n = \lambda^x \lambda^{n-x}$ . Then using the Taylor series expansion of $e^a$, we get
+\[
+P(X=x) = e^{-\lambda} \frac{[\lambda p]^x}{x!} \sum_{n=x}^\infty \frac{[\lambda(1-p)]^{n-x}}{(n-x)!} = e^{-\lambda} e^{\lambda(1-p)}   \frac{[\lambda p]^x}{x!} = e^{-\lambda p} \lambda p /x!.
+\]
+which is the pdf for a Poisson($\lambda p$) random variable.
+
+\mn This means that if we want to compute the probability of getting $X=4$ sales, we don't need to go back to conditioning. We can just plug $x=4$ into the formula for the Poisson pdf:
+$$
+P(X = 4) = e^{-\lambda p} (\lambda p)^4/4!.
+$$
+Pretty nifty.
+
+
+\section*{Practice Exercises}
+
+\begin{enumerate}[(1)]
+\item Consider the joint distribution given in the table below.
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+ & $Y=-1$  & $Y=1$ \\
+ \hline
+$X=-1$ & 1/8 & 3/8  \\
+\hline
+$X=1$ & 3/8 & 1/8  \\
+\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}[(a)]
+  \item Compute the marginal distributions of $X,Y$.
+  \item Calculate the conditional distribution of $Y$ given that $X=1$.
+  \item Calculate the conditional distribution of $Y$ given that $X=-1$.
+  \item Determine if $X,Y$ are independent
+\end{enumerate}
+\item Suppose that a jar contains 6 red, 5 blue, and 4 green M\&Ms. We reach in and draw out two without replacement.
+\begin{enumerate}[(a)]
+\item What is the joint of $X$= number of red and $Y$ = number of blue drawn?
+\item What is the marginal distribution of $X$?
+\item What is the conditional distribution of $X$ given that $Y=1$?
+\item Are $X$ and $Y$ independent?
+\end{enumerate}
+\item (Exam P) An urn contains 10 balls: 4 red and 6 blue. A second urn contains 16 red ball and an unknown number of blue. A single ball is drawn from each urn. The probability that the balls are the same color is 0.44. Calculate the number of blue balls in the second urn.
+\item (Multinomial vs Binomial) Suppose we roll six fair six sided die as in Farkle.
+\begin{enumerate}[(a)]
+\item What is the probability of getting exactly three sixes?
+\item What is the probability of getting three sixes, two ones, and one five?
+\end{enumerate}
+\item (Conditioning Practice) The number of at-bats a player has in a game is a random variable $X$ with the following distribution:
+
+\[
+\begin{array}{c|ccccc}
+x & 0 & 1 & 2 & 3 & 4 \\ \hline
+P(X=x) & 0.05 & 0.10 & 0.25 & 0.35 & 0.25
+\end{array}
+\]
+
+\mn For each at-bat, the player has a probability $p = 0.3$ of getting a hit, independent of other at-bats. Let $Y$ be the number of hits the player gets in a game.
+
+\begin{enumerate}[(a)]
+    \item Write down the conditional distribution of $Y$ given $X=x$.
+    \item Compute the probability that the player gets exactly $k$ hits for $k=0,1,2,3,4$. 
+\end{enumerate}
+\end{enumerate}
+
+
+
+
+\end{document} 

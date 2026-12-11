@@ -1,0 +1,295 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Notes on Objective 7.1: Functions of a Random Variable}}
+\end{center}
+
+\section*{Motivation}
+
+\mn Section 3.4 in the book starts with the best possible motivational explanation of all time:
+\begin{quote}
+  In this section we answer the question ``If X has density function f and Y = r(X), then what is the density function for Y?''
+\end{quote}
+That's the most natural question to ask at this point right?
+
+\mn Well, I'm not sure I'll do any better at motivating why to care about this section, but I'm going to try because it IS important for some reasons which we will discuss today, but also applications which you'll see in Math 132 if you choose to accept that mission. First, consider the following discrete example which I took from an actuary exam and showed up on a previous in class assignment. 
+
+\mn Suppose that the probability mass function for the amount $X$ of a random claim is shown below:
+$$
+P(X=x) = \begin{cases}
+0.95 & x=\$0 \\
+0.04 & x=\$1100 \\
+0.01 & x=\$11100 \\
+0 & \text{otherwise}.
+\end{cases}
+$$
+If the insurance company charges a \$1000 premium and a \$100 deductible, what is the distribution of their profit $Y$? 
+
+
+\mn First, a few words on insurance terms. The premium is how much the customer pays per month for their insurance plan and the deductible is how much the customer must pay out of pocket before the insurance company kicks in. Therefore, $Y$ is related to $X$ via the function $Y = g(X) = 1000 - \max(X-100,0)$ or more explicitly, 
+$$
+g(X) = \begin{cases}
+\$1000 & \text{ if } x=\$0 \\
+\$0 & \text{ if } x=\$1100 \\
+-\$10000 & \text{ if } x=\$11100
+\end{cases}
+$$
+Thus we can get the new pmf for $Y$ by simply mapping the probabilities for $X=x$ to the corresponding values of $Y=g(x)$ to obtain:
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+$X$     & $Y=g(X)$     & $ P(Y=y)$ \\
+\hline
+\$0     & \$1000     & 0.95     \\
+\$1100  & \$0        & 0.04     \\
+\$11100 & -\$10000   & 0.01     \\
+\hline
+\end{tabular}
+\end{table}
+
+\mn The pmf values have not changed because the underlying source of randomness is the same; only the possible values of the random variable $Y$ are different to reflect the fact that we are measuring something new.
+
+\mn The above example shows that it is somewhat natural to talk about functions of random variables as our initial mapping of the sample space (in the above case, $X$ = claim amount) is not ultimately the one of interest (in the above case $Y$ = profit). For discrete random variables, this is usually somewhat easy (dare I say trivial) like in the example above, but if gets more interesting for the continuous case.
+
+
+\section*{The CDF technique}
+
+\mn Suppose that we generate a random angle $X$ between $[0,\pi]$ according to a uniform distribution. Can you answer the following question (stop and try before reading on; I double dare you):
+\begin{center}
+  What is $P(\sin X \leq 1/2)$?
+\end{center}
+
+%\mn If we think about the calculation of $E(g(X))$ in the previous section an recall that the pdf of a Uniform$[0\pi]$ random variable would be $1/\pi$ over the interval $[0,\pi]$ then
+%$$
+%E(\sin X) = \int_0^\pi (\sin x)  (1/\pi) \; dx = 2/\pi.
+%$$
+\mn Hopefully, you used your innate knowledge of the unit circle, to recall that $\sin \theta$ is less than or equal to $1/2$ for $0 \leq \theta \leq \pi/6$ and $5\pi/6 \leq \theta \leq \pi$ (see figure below), both of which have the same length. Therefore,
+$$
+P(\sin X \leq 1/2) = 2 P(0\leq X \leq \pi/6) = 2(\pi/6)/\pi = 1/3.
+$$
+
+\begin{center}
+  \includegraphics[width=5in]{sin_area.jpg}
+\end{center}
+
+\mn To generalize this, note that we could compute the cdf $F_Y$ of the random variable $Y = \sin X$ by the same technique:
+\beqax
+F_Y(y) = P(Y \leq y) &=&  P(\sin X < y) \\
+&=& 2 P(X < \sin^{-1} y) \\
+&=& 2 \int_0^{\sin^{-1}y} (1/\pi) \; d\theta \\
+&=& \frac{2}{\pi} \sin^{-1} y.
+\eeqax
+The pdf would then be
+$$
+f(y) = \frac{d}{dy} \frac{2}{\pi} \sin^{-1} y = \frac{2}{\pi(\sqrt{1-y^2})}
+$$
+with range $-1 \leq y \leq 1$. Notice this is just the formula for the upper half of the unit circle, normalized by the total area. 
+
+\mn The idea of looking at the cdf of $Y=g(X)$ and then taking its derivative to get the pdf of $Y$ is called the \textbf{cdf technique}. Basically, there are two steps:
+\begin{itemize}
+  \item Use algebra to rewrite the cdf of $Y$ in terms of the cdf of $X$. 
+  \item Differentiate using the chain rule to get a formula for the cdf of $Y$
+\end{itemize}
+Let's illustrate with two more examples. First, suppose that $X \sim \exp(1)$ and let $Y = X/\lambda$ for some $\lambda > 0$. Then the cdf of $Y$ is 
+$$
+P(Y \leq y) = P(X/\lambda \le y) = P(X \leq \lambda y) = 1 - e^{-\lambda y}
+$$
+so the differentiating with respect to $y$ tells us that 
+$$
+f(y) = \lambda e^{-\lambda y}, \, y > 0. 
+$$
+Notice this is just the pdf of an $\exp(\lambda)$ r.v. 
+
+
+\mn As a slightly more complicated example where we don't know the cdf explicitly, suppose that $Z$ is a standard normal random variable and we want to compute the distribution of $Y = \exp(Z)$ (this is called a lognormal distribution). Then the cdf of $Y$ is
+$$
+P(Y \leq y) = P(e^Z \leq y) = P(Z \leq \ln y) = \Phi(\ln y)
+$$
+where $\Phi$ is the cdf for the normal distribution. Differentiating gives the pdf
+$$
+f(y) = \frac{d}{dy}\left[\log y\right] \phi(\ln y) = \frac{1}{y\sqrt{2\pi}} e^{-(\ln y)^2/2}, \, y > 0. 
+$$
+The range $y >0 $ is because $e^Z$ is always positive. 
+
+
+\section*{Exercises to Practice the CDF technique}
+
+\begin{enumerate}[(1)]
+\item If $U \sim Unif[0,1]$, what is the pdf of $X = - \ln U$? Recognize it?
+\item If $X \sim \exp(1)$, calculate the pdf of $Y = \log X$ (called a Gumbel distribution).
+\item If $Z \sim Normal(0,1)$, what is the pdf of $Y = Z^2$ (called a chi-square distribution)? Hint: First write the event $P(Z^2 \le y) = P(-\sqrt{y} \le Z \le \sqrt{y}) = \Phi(\sqrt{y}) - \Phi(-\sqrt{y})$ and then take derivatives using the chain rule.
+\end{enumerate}
+
+\section*{Expected Value of a Function}
+
+Before we go on to discuss the piece de resistance of functions of a random variable in the next section, a quick note about expected value. If you don't care about the distribution of $Y = g(X)$ and only need to know its expected value, its often easier to work directly with the pdf of $X$ and calculate the integral
+$$
+E[g(X)] = \int g(x) f(x) dx.
+$$
+For example, in the choose a random point $X$ uniformly on  $[0, \pi]$ example:
+$$
+E[\sin X] = \int_0^\pi (\sin x)  (1/\pi) \; dx = 2/\pi.
+$$
+
+\mn Similarly, if $X$ is discrete like in the insurance example from the introduction, we could calculate
+\beqax
+E[(g(X)]) &=& g(0)P(X=0) + g(1100)P(X=1100) + g(11100)P(X=11100) \\
+&=&  (1000)(0.95)+(0)(0.04)+(-10000)(0.01) \\
+&=& \$850.
+\eeqax
+
+
+\section*{Inverse Transform Sampling}
+
+\mn Besides helping us derive new distributions from old as in the examples above, one of the most important applications of the cdf technique is in simulating random variables. Suppose that $X$ is a continuous random variable with invertible\footnote{Its not necessary to have an invertible cdf; see Theorems 3.4 - 3.5 of the book for a more general case} cdf $F$ and let $U \sim Unif[0,1]$. Then it turns out that the random variable $F^{-1}(U)$ has the same distribution as $X$! To prove this statement, recall that the cdf of $U$ is $P( U \leq u) = u$ for any $0 \leq u \leq 1$. Therefore, since $0 \leq F(x) \leq 1$ for any real number $x$, we have
+$$
+P(F^{-1}(U) \leq x) = P(U \leq F(x)) = F(x) 
+$$
+This shows that the cdf of $F^{-1}(U)$ is the same as the cdf of $X$.
+
+
+\mn This result leads to the following algorithm for generating a random sample $x$ from a random variable $X$ with cdf $F$ (called inverse transform sampling\footnote{The name comes from the fact that it is an inversion of a result called the probability integral transform which states that for any continuous random variable $X$ with cdf $f$, the random variable $U = F(X) \sim Unif[0,1]$. }):
+\begin{itemize}
+  \item Generate a random sample $u$ from a Uniform[0,1] random variable
+  \item Calculate $x = F^{-1}(u)$.
+\end{itemize}
+
+\mn To illustrate for the exponential distribution, recall that the cdf of an $\exp(\lambda)$ random variable is $F(x) = 1 - e^{-\lambda x}$. Therefore,
+$$
+F^{-1}(u) = -\frac{1}{\lambda} \ln(1-u).
+$$
+The code below shows the generation of one sample from an $\exp(2)$ in MATLAB:
+
+\begin{verbatim}
+>> u=rand
+
+u =
+
+    0.8147
+
+>> x=-(1/2)*log(1-u)
+
+x =
+
+   0.8430
+
+>>
+\end{verbatim}
+
+
+\mn The graph below shows the results of generating 10000 draws and compares the histogram with the exponential pdf (python code in appendix):
+
+\begin{center}
+  \includegraphics[width=5in]{exp_sample.jpg}
+\end{center}
+
+\section*{Comment on the PDF technique}
+
+\mn I think that using the cdf technique to find the cdf of $g(X)$ and then differentiating to find the pdf is much easier in most applications, BUT it is nice to know that there is a general formula for the pdf as well. This is stated in Theorem 3.3 of the book and later modified to say that if $Y = g(Y)$ and $g$ is monotonically increasing or decreasing, then the pdf of $Y$ is
+$$f_Y(y) = f_X(s(y))|s'(y)|$$
+where $s = g^{-1}$. This is very similar to the change of variables formula from Calculus ($u$-substitution), not without coincidence since it also follows from the chain rule. As a quick proof in the case where $g$ is increasing:
+$$
+F_Y(y) = P(g(X) \leq y) = F_X(g^{-1}(y))= F_X(s(y))
+$$
+so
+$$
+f_Y(y) = \frac{d}{dy} F_Y(y) =  f_X(s(y))s'(y).
+$$
+Five booms. 
+
+\section*{Python Code for Simulation}
+
+
+\begin{verbatim}
+# Step 1: Generate 10000 uniform(0, 1) random variables
+n = 10000
+u = np.random.uniform(0, 1, n)
+
+# Step 2: Apply the transformation to get exponential random variables
+x = -(1/2) * np.log(1 - u)
+
+# Step 3: Plot the histogram of the transformed exponential random variables
+plt.figure(figsize=(8, 5))
+plt.hist(x, bins=30, density=True, alpha=0.8,
+    color='cyan', label='Simulated Exponential Data')
+
+# Step 4: Plot the PDF of the exponential distribution with lambda = 2
+x_vals = np.linspace(0, np.max(x), 1000)
+exp_pdf = 2 * np.exp(-2 * x_vals)  # PDF for Exp(2) distribution
+plt.plot(x_vals, exp_pdf, 'r-', lw=2, label=r'$\lambda=2$ PDF')
+
+# Formatting the plot
+plt.title('Histogram of Exponential Random Variables with Exp(2) PDF')
+plt.xlabel('x')
+plt.ylabel('Density')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+
+# Show the plot
+plt.savefig('exp_sample.jpg')
+plt.show()
+\end{verbatim}
+\end{document} 

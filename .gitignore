@@ -1,0 +1,12 @@
+/_site/
+/.ipynb_checkpoints/
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex
+*.synctex.gz
+/Lecture*.pdf
+/HomeworkSolutions.*
+/LTDiagram.pdf

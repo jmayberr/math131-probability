@@ -1,0 +1,255 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Supplement for Objective 6.1}}
+\end{center}
+
+\mn \textbf{Note:} These notes complement Section 3.3 of the textbook. Please also read that section for additional examples and explanations.
+
+\section*{Introduction}
+
+\mn In Module 4, we defined the mean or expected value of a discrete random variable $X$ as
+$$
+E(X) = \sum x P(X=x)
+$$
+where the sum is over the support (all nonzero values) of $X$. Similarly, one can define the expected value of a continuous random variable as
+$$
+E(X) = \int x f(x) \, dx
+$$
+where $f(x)$ is the pdf of $X$. As with the discrete random variables, the expected value corresponds to the ``long term average'' obtained by repeated samples as demonstrated by the figure below for the specific case of a $N(1,1)$ random variable (where the mean is 1).
+
+\begin{center}
+  \includegraphics[width=5in]{normalmean.jpg}
+\end{center}
+
+\mn The next section will show some examples of how to compute the expected value for our favorite continuous distributions.
+
+\section*{Means of Continuous Families}
+
+
+\mn First, if $X \sim Uniform[a,b]$, then $X$ has pdf
+$$
+f(x) = \frac{1}{b-a}, \, a \leq x \leq b
+$$
+so
+$$
+E(X) = \int_a^b \frac{x}{b-a} \, dx = \frac{x^2}{2(b-a)} \bigm|_a^b = \frac{b+a}{2}.
+$$
+Thus, the expected value is the midpoint of the interval. Makes sense, right?
+
+\mn If $X \sim \exp(\lambda)$, then we need to do integration by parts to verify that
+$$
+E(X) = \int_0^\infty x e^{-\lambda x} \, dx = \frac{1}{\lambda}.
+$$
+This is how we fit the exponential function to data in the previous notes:
+\begin{itemize}
+  \item Find the mean $\bar{x}$ of the sample values.
+  \item Set $\bar{x} = 1/\lambda$ and solve for $\lambda$ to get our estimate.
+\end{itemize}
+
+\mn For $X \sim N(\mu, \sigma)$, we have already called $\mu$ the mean, but is it the expected value? To check, you have three options:
+
+\begin{itemize}
+  \item Compute
+    $$
+        E(X) = \int_{-\infty}^\infty \frac{x}{\sigma \sqrt{2\pi}} e^{-(x-\mu)^2/(2\sigma^2)} \, dx
+    $$
+    directly using $u$-substitutions.
+  \item Use symmetry: we know that $f(x)$ is symmetric around $\mu$ and so $\mu$ should be the expected value\footnote{More rigorously, one can show that if a pdf is symmetric around a point $\mu$, meaning that $f(\mu-x) = f(\mu+x)$ for all $x$, then $E(X) = \mu$, but I am too tired to do the integrals right now.}
+  \item Calculate $E(Z) = 0$ for $Z \sim N(0,1)$ and then use the transformation \(Z = (X-\mu)/\sigma\) to get
+  $$
+  E(X) = \sigma E(Z) + \mu = \mu.
+  $$
+  (using linearity of expected value).
+\end{itemize}
+
+\mn The homework will ask you to explore the mean of the power law distribution with pdf
+$$
+f(x) = (\rho-1)x^{-\rho}, \, x \geq 1
+$$
+where $\rho > 1$ is a parameter (if $\rho \leq 1$, its not a valid pdf because the integral is infinite). This is an interesting case because you can get an infinite mean for some values of $\rho$. If some pictures will help motivate you to do the integrations involved in that problem, the graph below  compares the pdf for $\rho = 2,3$. Note that smaller values of $\rho$ lead to a slower decay which makes the expected value larger.
+
+\begin{center}
+  \includegraphics[width=5in]{powerlaw.jpg}
+\end{center}
+
+\mn As a brief aside on applications of the power law distribution, the author of the textbook mentions that it can be used in situations where a variable does not go to 0 very fast as $x \to \infty$ and states the famous example of family incomes studied by Pareto who showed that the top 20\% of people in Italy owned 80\% of the land. This is called the 80-20 principle in economics; see the Appendix for some further mathematical details about the connections between this principle and the power law distribution.
+
+\section*{Mean v Median: Go!}
+
+\mn Section 3.3 of the text continues to discuss medians (i.e. 50th percentiles) of distributions. This is a topic that is often minimized in probability courses, but it is important for applications as demonstrated by the following example. Suppose that you have two offers from companies where the average salary of employees is 80k. No reason to choose one over the other right\footnote{Unless one involves soul sucking work.}? Well, the table below suggests otherwise. Both columns have a mean of 80k, but obviously the distributions are quite different
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Company A} & \textbf{Company B} \\ \hline
+75 & 40 \\
+76 & 45 \\
+77 & 50 \\
+78 & 55 \\
+79 & 60 \\
+80 & 65 \\
+81 & 70 \\
+82 & 75 \\
+83 & 80 \\
+84 & 375 \\ \hline
+\end{tabular}
+\end{center}
+
+\mn Medians can often present a better picture of ``average'' values in the presence of extreme outliers like the 375 in Company B above. Given a list of values, the median is often defined as the middle value if there are an odd number or the average of the middle two values if there are an even number. From this, the above list would yield a median of 79.5 for Company A and 62.5 for Company B. In probability, we define a median more rigorously as any value of $x$ for which
+$$
+P(X \leq x) \geq 0.5 \text{ and } P(X \geq x) \geq 0.5
+$$
+This might seem odd; under this definition any value between 79 and 80 COULD be a median for Company A salaries above, but roll with it for now. At least our comfortable old median is still a median, right? To illustrate the need for this odd definition, let's look at what the medians would be for a discrete distribution. The plot below shows the CDF for a Binomial(3,0.5) distribution:
+
+\begin{center}
+  \includegraphics[width=5in]{binocdf.jpg}
+\end{center}
+
+\mn Notice that $P(X\leq 1) =0.5$ and $P(X \geq 1) \geq 0.5$ so 1 is a median. But for any $x$ with $1 < x < 2$, we have $P(X \leq x) = P(X \geq x) = 1/2$ so any such $x$ is also a median. But wait, $P(X \leq 2) \geq 0.5$ and $P(X\geq 2) = 0.5$ so 2 is also a median. Weird shit. Contrast this with a Binomial(5,0.6) distribution where there is only one median (can you reason out why?).
+
+\begin{center}
+  \includegraphics[width=5in]{binocdf2.jpg}
+\end{center}
+
+
+\mn The situation is simpler for continuous distributions where there is only one median $m$ that can be found by setting $P(X \leq m) = 0.5$ (or equivalently $P(X \geq x) = 0.5$). For example, if $X \sim \exp(\lambda)$, then $X$ has cdf $F(x) = 1-e^{-\lambda x}$ so setting $F(m) = 1/2$ and solving for $m$ gives $1-e^{-\lambda m} = 0.5$ or $m = \ln 2/\lambda$. Notice that this is smaller than the mean of $1/\lambda$. The plot below shows this relationship for $\lambda = 2$
+
+\begin{center}
+  \includegraphics[width=5in]{expmeanmediancdf.jpg}
+\end{center}
+
+\mn The reason the mean is larger than the median can be seem more clearly if we look at the pdf (shown below). The exponential pdf is highly skewed with outliers on the upper end that pull the mean higher.
+
+\begin{center}
+  \includegraphics[width=5in]{expmeanmedian.jpg}
+\end{center}
+
+\mn The power law situation can be even more extreme. The graph below compare the mean and median when $\rho \approx 2$. The mean is more than five times as big as the median!
+
+\begin{center}
+  \includegraphics[width=5in]{powermeanmedian.jpg}
+\end{center}
+
+%\begin{exercise}
+%  Show that the power law median is $m = 2^{1/(\rho-1)}$.
+%\end{exercise}
+
+
+\clearpage
+
+\section*{Exercises}
+
+\begin{enumerate}[(1)]
+\item (Polynomial Integration) Suppose that $Y$, the fraction of games that your favorite team will win next season, is a random variable with pdf $6y(1-y)$ for $0\leq y \leq 1$. Calculate the mean and median of $Y$.
+\item  (Rational Function) The lifetime of an ancient Babylonian\footnote{This example is not supported by historical evidence.} was a continuous distribution on the interval $(0,40)$ with a pdf $f(x)$ proportional to $(10+x)^{-2}$. Calculate the mean and median lifetime of an ancient Babylonian.
+\item (IBP Practice) Suppose that $X$ has pdf $f(x) = x e^{-x^2/2}, x > 0$. Find the mean and median of $X$. \textbf{Hint}: For the mean, break up the integral as $x$ and $x e^{-x^2/2}$ for the IBP step. Then recall that
+$$
+\int_{-\infty}^\infty e^{-x^2/2} \, dx = \sqrt{2 \pi}
+$$
+which we proved when showing that the standard normal density is a valid pdf.
+\item (Exam P) Suppose that $X$ is a continuous random variable with density function
+        $$
+        f(x) = \begin{cases}
+          |x|/10 & -2 \leq x \leq 4 \\
+          0 & \text{ otherwise }.
+        \end{cases}
+        $$
+        Calculate $E(X)$.
+\item (Exam P) For a certain health insurance policy, the losses are Uniform over some interval $[0,b]$. The policy has a deductible of \$180 and the expected value for the un-reimbursed portion of the losses is \$144. What is the maximum loss $b$?
+
+\end{enumerate}
+
+\section*{Appendix: More on the 80-20 Rule}
+
+\mn The 80-20 principle states that 80\% of a nation's wealth is usually controlled by the riches 20\% of its people. To see how this connects to the power law distribution, let's start with the assumption that if $X$ is the income of a random person (normalized so that $X=1$ is the minimum possible income), then $X$ follows a power law distribution with some parameter $\rho$. The fraction of the population with incomes above some value $x$ is
+$$
+p_x = \int_x^\infty (\rho-1) x^{-\rho} \, dx = x^{1-\rho}.
+$$
+Now define the total wealth as the area under this curve:
+$$
+\int_1^\infty y^{1-\rho} \, dy = 1/(\rho-2).
+$$
+(Provided $\rho > 2$.) The area to the right of $x$ is:
+$$
+\int_x^\infty y^{1-\rho} \, dy = x^{2-\rho}/(\rho-2)
+$$
+so the fraction of wealth owned by all those with income above $x$ is
+$$
+s_x = \frac{x^{2-\rho}/(\rho-2)}{1/(\rho-2)} = x^{2-\rho}
+$$
+We want to find $\rho$ for which $p_x=0.2$ and $s_x = 0.8$. To eliminate $x$, we note that $x = p_x^{1/(1-\rho)}$ so
+$$
+s_x = p_x^{(2-\rho)/(1-\rho)}.
+$$
+Some algebra shows that this works if $\rho \approx 2.16$. The graph of this pdf along with its percentiles are shown below:
+
+\begin{center}
+  \includegraphics[width=5in]{powerpercentiles.jpg}
+\end{center}
+
+%Note the relationship between $s$ and $p$ above could in general be used to derive a formula for the share owned by the top $100p$ percent of the population
+
+
+\end{document} 

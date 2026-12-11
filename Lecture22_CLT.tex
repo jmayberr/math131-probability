@@ -1,0 +1,313 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,
+slashbox,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}\left(#1\right)}
+\newcommand{\cov}[2]{\text{Cov}(#1,#2)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Central Limit Theorem}}
+\end{center}
+
+\section*{Introduction}
+
+\mn If $X_i$ is a sequence of iid random variables with common mean $\mu$ and standard deviation $\sigma$, then the sample mean $\bar{X}$ is the random variable
+$$
+\bar{X} = \frac{1}{n} \sum_{i=1}^n X_i.
+$$
+Last class we showed that
+$$
+\bar{X}  \xrightarrow{p} \mu.
+$$
+The rigorous proof of this fact relies on Chebyshev's Inequality, but the intuition comes from two facts:
+\begin{itemize}
+  \item The expected value of the sample mean is $\mu$
+  \item The variance of the sample mean is $\sigma^2/n$
+\end{itemize}
+Since the variance is a decreasing function of $n$, the sample means get more closely clustered around their mean $\mu$ as $n$ increases. We demonstrated this fact by showing 1000 simulations of sample means with $n=1,10,100,1000$:
+
+
+\begin{center}
+  \includegraphics[width=5in]{rouletteDecVar.jpg}
+\end{center}
+
+\mn But there is more to this picture that we didn't unpack. If we zoom in on the x-axis in the last two graphs, we get this:
+
+\begin{center}
+  \includegraphics[width=5in]{rouletteDecVar2.jpg}
+\end{center}
+
+\mn You can see that not only are the sample means converging to $\mu$, but their distributions look normal. If we standardize the measurements to z-scores by subtracting means and dividing by standard deviation, we can overlay the standard normal pdf and the fit looks good:
+
+\begin{center}
+  \includegraphics[width=5in]{rouletteDecVar3.jpg}
+\end{center}
+
+
+\mn This last graph is an illustration of the Central Limit Theorem (CLT) which says the following: for any sequence of iid random variables $X_i$, the distribution of the standardized values
+$$
+Z_n = \frac{\bar{X} - \mu}{\sigma/\sqrt{n}}
+$$
+converges to the distribution of a standard normal random variable $Z$ as $n \to \infty$. We write this as
+$$
+Z_n \xrightarrow{d} Z
+$$
+where the $d$ stands for ``in distribution''. It is different than convergence in probability because it is a statement about the shape of the distribution. It means that
+$$
+P(Z_n \leq z) \to \Phi(z)
+$$
+for any real number $z$ where $\Phi$ is as always the CDF for a standard normal r.v. 
+
+\mn I want to prove the CLT in these notes since it doesn't take too much effort and demonstrates an important application of moment generating functions. 
+
+\section*{MGFs of independent random variables}
+
+\mn Recall that the MGF of a random variable $X$ is the function $M_X(t) = E[e^{tX}]$ and it uniquely determines the distribution provided it is well defined in some interval containing $t=0$. Since
+$$
+E[e^{t(X+Y)}] = E[e^{tX}e^{tY}]
+$$
+we can easily calculate the MGF of a sum of independent random variables by
+$$
+M_{X+Y} (t) = M_X(t) M_Y(t).
+$$
+If we have an iid sequence $X_i$ and let $S_n = \sum X_i$ as usual, then since all the $X_i$ have the same MGF so we can apply the above to obtain
+$$
+M_{S_n}(t) = [M_{X}(t)]^n
+$$
+where $M_X$ is the common MGF of the $X_i$.
+
+\mn Before we see how this helps us prove the CLT, let's look at a couple applications. Suppose that $X_i$ are iid Bernoulli($p$) random variables. Then 
+$$
+M_X(t) = pe^{1t}+(1-p)e^{0t} = pe^t + (1-p)
+$$
+Therefore the MGF of $S_n \sim Bin(n,p)$ so 
+$$
+[pe^t + (1-p)]^n.
+$$
+And voila, we have a formula for the MGF of a Binomial random variable. 
+
+\mn One can also use the product property of MGFs to prove that the sum of two random variables has a specific distribution. For example, suppose now that we have $X,Y$ independent binomial random variables with the same success rate $p$ but different numbers of trials $n,m$ and want the distribution of $X+Y$.  Intuitively, it should be Binomial with parameter $(n+m, p)$ since we could think of $X+Y$ as the number of successes in $n+m$ trials but we can justify it rigorously using the MGFs since
+$$
+\big(p e^{t} + (1-p)\big)^{n} \big(p e^{t} + (1-p)\big)^{m} = \big(p e^{t} + (1-p)\big)^{n+m}
+$$
+which is the appropriate MGF. 
+
+\mn This argument also works for Poisson and Normal random variables but not geometric, exponential or uniform. If time permits, we'll look into sums of the latter three in a separate set of notes, but its time to get back on track to the proof of the CLT so we can discuss some applications. 
+
+
+\section*{The proof}
+
+
+\mn To prove convergence in distribution, we'll show that the MGF of $Z_n$ converges to the MGF of $Z$ using Taylor series.  First, assume that $\mu = 0, \sigma=1$ i.e.~we are already dealing with standardized random variables. In this case
+$$
+Z_n = \frac{\bar{X}}{1/\sqrt{n}} = \sqrt{n}\bar{X} = \frac{1}{\sqrt{n}} \sum_{i=1}^n X_i
+$$
+Let $M_n(t)$ be the MGF of $Z_n$, $M_X(t)$ be the MGF of $X_1$ and recall that
+$$
+M_Z(t) = e^{t^2/2}
+$$
+is the MGF for the standard normal. Recall also that
+$$
+M_X(0) = 1, M_X'(0) = E(X_1) = 0, M_X''(0) = E(X_1^2) = 1
+$$
+based on the assumptions that the $X_i$ are standardized.  Since all the $X_i$ are independent with the same MGF as $X_1$ and $e^{a+b} = e^a e^b$, $M_n(t)$ is related to $M_X(t)$ by the following:
+\beqax
+M_n(t) &=& E[e^{t Z_n}] \\
+&=& E[e^{(t/\sqrt{n}) \sum_{i=1}^n X_i}] \\
+&=& E[ e^{(t/\sqrt{n}) X_1} ]^n  \\
+&=&[M_X(t/\sqrt{n})]^n
+\eeqax
+Now let's Taylor series that shit around $t=0$ and get
+\beqax
+M_n(t) &\approx& [M_X(0) + M_X'(0) (t/\sqrt{n}) + M_X''(0) (t/\sqrt{n})^2/2]^n \\
+&=& [1+ 0 + t^2/(2n)]^n \\
+&\to& e^{t^2/2}
+\eeqax
+as $n \to \infty$ (Recall that $(1+x/n) \to e^x$). Five Booms. Now if $X_i$ is not standardized, just apply the above to
+$$
+Y_i = (X_i-\mu)/\sigma.
+$$
+Then $E(Y_i) = 0, \var{Y_i} = 1$ and
+$$
+\bar{Y} = (\bar{X} - \mu)/\sigma.
+$$
+Therefore,
+$$
+(\bar{X} - \mu)/(\sigma/\sqrt{n})  = \sqrt{n} \, \bar{Y} \to Z
+$$
+in distribution.
+
+\section*{Note on Sums vs Mean}
+
+In many problems, we will deal with sums of iid random variables instead of sample means. The CLT applies in such situations as well because if we let
+$$
+S_n = \sum_{i=1}^n X_i
+$$
+then $\bar{X} = S_n/n$ so
+$$
+Z_n = \frac{S_n/n-u}{\sigma /\sqrt{n}} = \frac{S_n - n\mu}{\sigma \sqrt{n}}.
+$$
+Basically, the difference is as follows:
+\begin{itemize}
+  \item For problems involving a sample mean, we standardize by subtracting $\mu$ and dividing by $\sigma/\sqrt{n}$.
+  \item For problems involving a sum, we standardize by subtracting $n \mu$ and dividing by $\sqrt{n} \sigma$
+\end{itemize}
+Yes, it can get confusing to remember which to do IF you are just memorizing shit, but if you think about it, the difference should be obvious. The mean of a sum is
+$$
+E \left(\sum_{i_1}^n X_i \right) = n \mu
+$$
+while the variance is
+$$
+\var{\sum_{i_1}^n X_i } = n \sigma^2
+$$
+so we subtract $n\mu$ and divide by $\sigma \sqrt{n} $. If you are getting strange values in a problem, take a moment to question your normalization.
+
+
+\section*{Application to Roulette}
+
+\mn Suppose that we place 100 independent bets on red in roulette. What is the probability that we come out ahead? To estimate this using the CLT, note that we are calculating
+$$
+P( S_{100} > 0)
+$$
+where $S_{100}$ is the total winnings after 100 plays. Letting $X_i$ be the net winnings on play $i$, we know that
+$$
+E(X_i) =-1/19, \var{X_i} \approx 1
+$$
+from previous calculations so
+$$
+E(S_{100}) = 100(-1/19) = -100/19
+$$
+and
+$$
+\var{S_{100}} = 100(1) = 100
+$$
+Therefore, we standardize and use the CLT to approximate
+$$
+P(S_{100} > 0) = P(Z_{100} >(0 - (-100/19))/\sqrt{100} )\approx 1 - \Phi(10/19)
+$$
+where $\Phi$ is the standard normal cdf. Using software or the table, we get
+$$
+1 - \Phi(10/19) \approx 0.3.
+$$
+
+\mn The figure below shows the actual distribution of winnings along with the normal approximation. It look to be a decent fit.
+
+\begin{center}
+  \includegraphics[width=4in]{roulette_winnings100.jpg}
+\end{center}
+
+\mn When the sample size is smaller, one can get improved estimates using what is called a continuity correction. To demonstrate this, the graph below shows a comparison of the discrete histogram and normal approximation if we only play 10 rounds:
+
+\begin{center}
+  \includegraphics[width=4in]{roulette_winnings10.jpg}
+\end{center}
+
+\mn There are gaps because we can't win odd amounts of money. Notice that the normal approximation is overestimating the area because we SHOULDN'T include the bar containing $0$ (which would not result in positive winnings). Therefore, it would be better to use our standardization to look at
+$$
+P(S_{10} > 0.5)  = 1- \Phi((0.5+10/19)/\sqrt{10}) \approx 0.37.
+$$
+Without this correction, the CLT approximation would be
+$$
+P(S_{10} > 0) = 1- \Phi((10/19)/\sqrt{10}) \approx 0.43.
+$$
+The actual answer is 0.31. You can do the math on which got closer.
+
+\section*{Normal Approximation to the Binomial}
+
+
+\mn The CLT can also be applied directly to Binomial random variables because Binomial random variables are sums of Bernoulli trials. To be more explicit, let $X_i$ be a sequence of iid Bernoulli($p$) random variables so that $\mu = E(X_i) = p$ and $\sigma = \sqrt{p(1-p)}$. Then
+$$
+X = \sum_{i=1}^n X_i
+$$
+is Binomial($n,p$). The CLT (sums version) says that
+$$
+Z_n = (X - n\mu)/(\sqrt{n}\sigma) = (X - np)/\sqrt{np(1-p)}
+$$
+converges to a standard normal. This is often called the normal approximation to the Binomial.
+
+\mn To demonstrate, suppose that we toss a fair coin 100 times and ask for the probability of getting 60 or more heads. If $X$ is the number of heads in 100 tosses, then $X \sim Binomial(100,0.5)$ so
+$$
+E(X) = np = 50, \, \sigma(X) = \sqrt{np(1-p)} = 5.
+$$
+Therefore,
+$$
+P(X \geq 60) \approx P(Z > (60-50)/5) = 1 - \Phi(2) \approx 0.0228.
+$$
+With continuity correction,
+$$
+P(X \geq 60) \approx P(Z > (59.5-50)/5) = 0.0287
+$$
+The exact probability is
+$$
+P(X \geq 60) = \sum_{k=60}^{100} \binom{100}{k} 0.5^{100} = 0.0284.
+$$
+The continuity correction works pretty well!
+
+\section*{Additional Applications}
+
+\begin{enumerate}[(1)]
+  \item Johnny thinks that Skins is cheating in a game of coin tossing. Out of 50 tosses, he won 35. What do you think?
+  \item The distribution of total points scored in a random NFL game is approximately normal with a mean of 41 points and a standard deviation of about 15 points. There are typically 272 NFL games played per season. What is the probability that the mean number of points scored per game in a random season is less than 40?
+  \item People of color (POC) make up 41\% of the US population according to the 2020 census. Suppose that we select a random sample of 200 people from the US. What is the probability that the sample proportion of POC will be less than 0.3? If a company of 200 employees has less than 0.3 POC, what might this imply?
+  \item (Exam P)The lifetime of a printer costing \$200 is exponential with an expected lifetime of two years. The manufacturer offers a full rebate if the printer fails within the first year and a half rebate if it fails in the second. Suppose that the company sells 100 printers. Determine the company's expected profit and estimate the probability that the total profit of the company is more than \$1000. Hint: First compute the distribution of the profit off a single printer which could be 200, 100, or 0 depending on whether the printer lasts more than two year, between 1 and two years, or less than one year.
+\end{enumerate}
+
+\end{document} 

@@ -1,0 +1,242 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx}
+%\usepackage{shortlst}
+\usepackage{color}
+\usepackage{enumerate}
+%\usepackage{multicol}
+\usepackage{sectsty}
+\usepackage{url,hyperref}
+\usepackage{tikz}
+\usetikzlibrary{shapes,backgrounds}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+\newcommand{\xyz}[1]{{\color{blue} #1}}
+%\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+\def\firstcircle{(0,0) circle (1.5cm)}
+\def\secondcircle{(1,1.5) circle (1.5cm)}
+\def\thirdcircle{(0:2cm) circle (1.5cm)}
+\def\outerrecttwo{(-2,-3) rectangle (4,3)}
+\def\outerrectthree{(-2,-3) rectangle (4,3.5)}
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{myheadings}
+\markright{Math 131, 09-17}
+
+\begin{document}
+
+
+\begin{center}
+ {\Large {\bf Math 131 - Conditional Probability and Independence}}
+\end{center}
+
+\mn \textbf{Note:} These notes are a supplement to Section 2.1 in the textbook - please read that section for further clarification and examples. Some of the examples are also taken from Section 5.1 which goes a bit deeper into the principles of conditional probability and might be interesting for some of you, but not necessary for the course.
+
+\section*{Introduction}
+
+\mn As some of you know, we love to survey our Math 37 students at the beginning of the semester and ask them things like ``are you a college athlete?'' or ``Have you ever consumed a marijuana product?'' or ``are you afraid of spiders?''. The table below provides a two-dimensional snapshot of the fall 2023 survey showing the relationships between the event $C = $ student is a college athlete and $S = $ student has a fear of spiders:
+
+\begin{center}
+\begin{tabular}{l|cc|c}
+
+  % after \\: \hline or \cline{col1-col2} \cline{col3-col4} ...
+   & $S$ & $S^C$ & Total \\
+     \hline
+  $C$ & 0.06 & 0.07 & 0.13 \\
+  $C^C$& 0.45 & 0.42 & 0.87 \\
+  \hline
+  Total & 0.51 & 0.49 & 1 \\
+
+\end{tabular}
+\end{center}
+
+\mn If we were to play a game in which I gave you a \$1 for correctly guessing whether a randomly chosen student is afraid of spiders, then without any other information, your best guess would be ``Yes''. If, however, I told you that I was only going to select from athletes, you would be better off guessing ``No'' because there are a higher percentage of college athletes who aren't afraid of spiders (0.07 of total compared to 0.06). \emph{Conditional probabilities} take into account reduced sample spaces when computing probabilities and hence allow us to update our guesses of the most likely options given new information.
+
+
+\section*{Definition of Conditional Probability}
+
+\mn To motivate the formal definition, suppose that we have 100 students distributed into categories according to the probabilities in the table above and we want to select one student at random from the pool of College Athletes. Then we have 13 possible selections and 6 of them are afraid of spiders. So the probability of selecting one who is afraid of spiders would be $6/13$. Putting these counts back in terms of probabilities, the probability that a student is afraid of spiders given that they are a college athlete should be:
+$$
+\frac{0.06}{0.13} = \frac{P(C \cap S)}{P(C)}.
+$$
+This scenario motivates the formal mathematical definition.
+
+\begin{definition}
+The conditional probability of $A$ given $B$, written $P(A \given B)$ is
+$$
+P(A \given B) = \frac{P(A \cap B)}{P(B)}
+$$
+if $P(B) \neq 0$ or 0 otherwise.
+\end{definition}
+
+\mn In the conditional probability of $A$ given $B$, we reduce our sample space to the event $B$ and recompute the probability of $A$ relative to $B$. In the picture below, this would be the red area divided by the gray area.
+
+\begin{center}
+\begin{tikzpicture}
+    \draw \firstcircle node[above,xshift=-1.45cm,yshift=.75cm] {$A$};
+    \draw \thirdcircle node[above,xshift=1.45cm,yshift=.75cm] {$B$};
+    \fill[gray, opacity=0.5] \thirdcircle;
+     \begin{scope}
+      \clip \firstcircle;
+      \fill[red] \thirdcircle;
+    \end{scope}
+    \draw[thick,<-] (1,1) -- (1,2) node[above] {$A \cap B$};
+\end{tikzpicture}
+\end{center}
+
+\mn Note that $P(A \given B) \neq P(B \given A) \neq P(A \cap B)$ and in fact, the three can be quite different. For example, in the table above, $P(C\cap S) = 0.06$, $P(S \given C) = 0.06/0.13 \approx 0.46$ and $P(C \given S) = 0.06/0.51 \approx 0.12$. The exercise below will further elucidate some interesting differences in how to compute and interpret various conditional probabilities.
+
+
+\begin{exercise}
+The table below gives actual survival data from the Titanic.
+\begin{center}
+\begin{tabular}{*{9}{c}}
+ & \multicolumn{2}{l}{Children} & \multicolumn{2}{l}{Women}& \multicolumn{2}{l}{Men} & \multicolumn{2}{l}{Total} \\
+& On & Survived & On & Survived &On & Survived &On & Survived  \\
+\hline
+First Class & 6 & 6 & 144 & 140 & 175 & 57 & 325 & 203 \\
+Second Class & 24 & 24 & 165 & 76 & 168 & 14 & 357 & 114 \\
+Third Class & 79 & 27 & 93 & 80 & 462 & 75 & 634 & 182 \\
+Totals & 109 & 57 & 402 & 296 & 805 & 146 & 1316 & 499
+\end{tabular}
+\end{center}
+Consider the experiment of selecting a randomly selected passenger from the Titanic.
+\begin{enumerate}[(a)]
+\item What is the probability that the passenger was a child given they survived?
+\item What is the probability they survived given that they were a child?
+\item What is the probability that they were in the third-class given that they were a surviving male?
+\item What is the probability that they were a survivor given that they were a third-class male?
+\end{enumerate}
+
+\end{exercise}
+
+\mn We will not go over all the details here, but want to make one further comment about the subconscious equating of $P(A \given B)$ and $P(B \given A)$ (often called the ``Confusion of the Inverse'' fallacy). If we select a random passenger letting $C$ be the event that the passenger is a child and $S$ the event that they survive, then (a) is asking for
+$$P(C\given S) = \frac{P(C \cap S)}{P(S)} = \frac{57/1316}{499/1316} \approx 0.11$$
+while (b) is asking for
+$$P(S \given C)= \frac{P(C \cap S)}{P(C)} = \frac{57/1316}{109/1316} \approx 0.52.$$
+These numbers are surprisingly different given that the numerators are the same. The issue is that the denominator for (a) is much larger than (b). There were not very many children on board to begin with so even though children had a better than 50\% of surviving, they constituted a small fraction of all survivors. We will discuss some more implications of this when we discuss Bayes' Theorem later in the course. 
+
+
+\mn For some additionally interesting problems in conditional probability, please check out the links below
+
+\begin{itemize}
+\item \url{https://en.wikipedia.org/wiki/Boy_or_Girl_paradox} (Boy-Girl Paradox)
+\item \url{http://www.nytimes.com/2008/04/08/science/08tier.html?scp=1&sq=John+Tierney+Keith+cognitive+Chen&st=nyt} (Monty Hall, Monkeys, and M\&Ms)
+\end{itemize}
+
+
+% https://www.rossmanchance.com/applets/2021/montyhall/Monty.html
+
+\mn The last exercise of this section is motivated by one of the examples presented in the second link above.
+
+\begin{exercise}
+In a Yale psychology experiment from 2007, monkeys were given a choice between a red and a green M\&M. If the monkey chose red, they were then given a choice between the rejected M\&M (green in this case) and a new color blue. They found that in this scenario, the monkeys picked the new color significantly more than 50\% of the time (in fact, about 60\%) and wrote an article about how monkey's avoid cognitive dissonance after making the choice of rejecting an M\&M by convincing themselves they don't like the rejected color. But could they just be a case of well, monkeys being monkeys? Let's find out!
+\begin{enumerate}[(a)]
+\item Suppose that a monkey randomly picks a preference ordering of the colors red, blue, and green. How many elements are in the sample space for this experiment?
+\item Let $A$ be the event that the monkey prefers red to green and let $B$ denote the event that the monkey prefers blue to green. What is $P(B \given A)$?
+\item Based on your answer to (b), is the 60\% evidence of cognitive dissonance?
+\end{enumerate}
+
+\end{exercise}
+
+\mn To answer this, note that there are 3! = 6 possible ordering: RBG, RGB, GRB, GBR, BRG, BGR. Thus, there are two of six items in which $A$ and $B$ are both true (RBG and BRG) and three in which $B$ is true making
+$$P(A \cap B) = \frac{P(A \cap B)}{P(B)} = \frac{2/6}{3/6} = 2/3. $$
+This is actually larger than 60\% so it isn't too surprising that the monkeys would choose the non-rejected color 60\% of the time even if they were just being monkeys (i.e. doing random shit).
+
+\section*{Independence}
+
+\mn The reason why problems like the last exercise are so counterintuitive is a concept we will call statistical independence. Intuitively, we should say that two $A$ and $B$ are \emph{independent} if knowing that $A$ has occurred does not affect the likelihood of $B$'s occurrence. Mathematically, this is equivalent to saying
+\beq \label{ind1}
+P(B \given A ) = P(B).
+\eeq
+If this equality does not hold, we say that $A$ and $B$ are \emph{dependent}. For example, in the athletes and spiders example from the quiz $P(S \given C) \approx 0.46 < 0.51 \approx P(S)$ so the events $C$ and $S$ are dependent. In the cognitive monkey's example, the events $A$ and $B$ are dependent because
+$$
+P(B \given A) = \frac{2}{3} > \frac{1}{2} = P(B).
+$$
+But implicitly, we assume they are independent and hence are surprised that the monkeys choose the rejected color so infrequently.
+
+
+\mn If we recall the definition of conditional probability we can rewrite the condition in Equation \eqref{ind1} as
+$$
+\frac{P(A \cap B)}{P(A)} = P(B \given A )= P(B) \Longleftrightarrow P(A \cap B) = P(A) P(B)
+$$
+We actually end up taking this last equality to be the definition of statistical independence and will use it in future computations quite frequently.
+
+\begin{definition}
+We say that events $A$ and $B$ are \emph{independent} if $P(A \cap B) = P(A) P(B)$. Otherwise, we say that $A$ and $B$ are \emph{dependent}.
+\end{definition}
+
+
+\mn We'll have two primary uses for this definition:
+\begin{itemize}
+  \item Using it to check if two events $A$ and $B$ are dependent.
+  \item Using it as an assumption to calculate the probability of $P(A \cap B)$
+\end{itemize}
+More on the second item soon (or read 5.2 if you can't wait). For now, let's look at some examples of the first. Suppose you draw a card from a standard 52 card deck and let $F$ be the event that the card is a face card (k, q, j) and $H$ the event that the suit of the card is hearts. Are these independent? Intuitively, it seems like they should be because there are an equal number of each rank in each suit so knowing the suit of the card shouldn't impact the probability of getting a specific rank. To check, note that
+$$
+P(F) P(H) =(12/52)(13/52) = 3/52 = P(F \cap H)
+$$
+since there are three heart face cards. Done.
+
+\mn A more important use is statistical and uses data to check if the condition holds. For example, suppose we want to see if being a child on the titanic impacted survival chances. Mathematically, this involves checking if the event $C$ that a random passenger is a child and $S$ that a random passenger is a survivor are independent events. To do so, we note that $P(S) = 499/1316 \approx 0.38$, $P(C) = 109/1316 \approx 0.08$, and $P(S \cap C) = 57/1316 \approx 0.04$. Since
+$$
+P(S) P(C) = 0.03 \neq 0.04 = P(S \cap C)
+$$\
+they are not independent\footnote{Although maybe one can argue they are ``close enough''. Math 37 discusses this issue in the context of the Chi-square Test of Independence if you want to review or read more.}.
+
+\mn To further illustrate the differences between independent and dependent events, I think it is insightful to do the following and when you are hopefully a little surprised by the results, ask yourself the all-important question ``why''.
+
+\begin{exercise}
+Suppose we role two fair six sided die and record the numbers shown. Let $A_k$ denote the event that the sum of the two die is $k$ and let $B$ denote the event that the first die shows 1
+\begin{enumerate}[(a)]
+\item Show that $A_5$ and $B$ are not independent.
+\item Show that $A_7$ and $B$ are independent.
+\end{enumerate}
+\end{exercise}
+
+\section*{Independence of more than two events}
+
+There is a brief section on this at the end of 2.1 about extending the definition of independence to three or more events. The main takeaway for our purposes is just that if $A,B,C$ are independent,
+$$
+P(A \cap B \cap C) = P(A) P(B) P(C)
+$$
+and we can write this out in fancy math talk for $k \geq 4$ events as well. Just remember: if events are independent, you can multiply their probabilities to get the probability that they all happen. If they aren't independent, no such luck (but we will talk about the general multiplication rule next class).
+
+\end{document} 

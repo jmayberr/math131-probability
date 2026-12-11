@@ -1,0 +1,429 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Geometric and Binomial Distribution}}
+\end{center}
+
+\mn These notes serve as a supplement to Section 2.2.
+
+\section*{Introduction}
+
+\mn Consider the following two questions:
+\begin{enumerate}[(1)]
+\item What is the probability that you get exactly two heads in five independent tosses of a fair coin ?
+\item What is the probability that you have to toss a coin five times until you see the first head?
+\end{enumerate}
+Both questions deal with sequences of independent binary (success/failure) trials where the probability of ``success'' (i.e. getting a head) is $p=1/2$, but the events of interest are fundamentally different. The first question is about \emph{how many times} a success occurred in a fixed number of trials while the latter two ask about \emph{how many trials} it took to get the first success. Now consider two similar questions:
+\begin{enumerate}[(1)]
+\item What is the probability that you roll exactly two sixes in 10 independent tosses of a fair six sided die?
+\item What is the probability that you have to roll a fair six sided die 10 times until you see the first six?
+\end{enumerate}
+Yeah, these are the same problems except $p=1/6$ and the number of trials has changed. To drive it home, let's consider the following two extensions of an application we looked at in Module 3
+\begin{enumerate}[(1)]
+\item What is the probability that someone with COVID gets exactly two positive results in three tests (assuming results are independent)?
+\item What is the probability that someone with COVID has to wait three tests until they see their first positive?
+\end{enumerate}
+Now $p=P(+ \given C) = 0.8$ (if we use the values from our example). Same story, different parameter.
+
+\mn Since situations like the ones above arise so frequently, its worth discussing them in generality and defining named random variables which can be used to model such scenarios. We'll have a number of such named (discrete) distributions in this module and for each we will want to derive two properties
+\begin{itemize}
+  \item A formula for the pmf $P(X=x)$.
+  \item A formula for the expected value $E(X)$.
+\end{itemize}
+\mn The named random variables which can be used to answer all six questions listed above are called Binomial and Geometric random variables.
+
+\section*{Binomial Random Variables}
+
+\mn Suppose that we perform a fixed number $n$ independent trials, each of which results in a success with probability $p$. Then the random variable $X$ which counts the number of successes which occur is called a \textbf{binomial} random variable with parameters $n,p$ (written $X\sim Bin(n,p)$). To derive a formula for its pmf, we could use tree diagrams but that would get tedious. Instead, recall how we derived Farkle probabilities by breaking things up into the number of rearrangements times the number of different possible outcomes. We're going to take a similar approach here and derive this as
+\begin{center}
+  (Number of Possible Outcomes) $\times$ (Probability of any individual outcome)
+\end{center}
+To explain why this works, consider the tree diagram below for performing two repeated experiments, each of which results in a success $S$ with probability $p$.
+
+\begin{tikzpicture}[grow=right]
+\node[bag] { }
+    child {
+        node[bag] {$F$}
+            child {
+                node[end, label=right:
+                    {$FF:\; (1-p)^2$}] {}
+                edge from parent
+                node[above]  {$1-p$}
+            }
+            child {
+                node[end, label=right:
+                    {$FS:\; (1-p)p$}] {}
+                edge from parent
+                node[above]  {$p$}
+            }
+            edge from parent
+            node[above]  {$1-p$}
+    }
+    child {
+        node[bag] {$S$}
+        child {
+                node[end, label=right:
+                    {$SF:\; p(1-p)$}] {}
+                edge from parent
+                node[above]  {$1-p$}
+            }
+            child {
+                node[end, label=right:
+                    {$SS:\; p^2$}] {}
+                edge from parent
+                node[above]  {$p$}
+            }
+        edge from parent
+            node[above]  {$p$}
+    };
+\end{tikzpicture}
+
+\mn If we let $X$ be the number of $S$, then the event $X=1$ consists of two rearrangements of $SF$, each of which have the same probability $p(1-p)$, so its probability is $2p(1-p)$. If we had three trials, the event $P(X=1)$ would have three rearrangements of $SFF$ which all have probability $p^2(1-p)$ so its probability would be $3p^2(1-p)$ and so on.
+
+\mn In general, the event $X=x$ means that we have $x$ successes and $n-x$ failures in $n$ trials. The probability of any such individual outcome will be
+$$
+p^x (1-p)^{n-x}.
+$$
+To find the number of possible outcomes, we must select $x$ of the $n$ trials to be successes so this is just $C_{n,x}$. Therefore,
+$$
+P(X=x) = \binom{n}{x} p^x (1-p)^{n-x}
+$$
+is a formula for the pmf of $X$ and this is valid for all possible outcomes $x = 0,1,...,n$.
+
+\mn The figure below compares the shape of the Binomial pmf for $p=0.5,0.9$ when $n=10$. Besides breaking up the monotony of my writing with a picture, this also gives you some intuition for how the success probability $p$ impacts the binomial probabilities. When you have a fair coin ($p=0.5$), the probabilities are symmetrically distributed around the midpoint of the range ($x=5$ in this case) while a coin that is extremely biased towards success ($p=0.9$) will be skewed left (yes, the proper way of describing a distribution with its peak on the right is to say it is skewed left).
+
+\begin{center}
+  \includegraphics[scale=0.5]{binom_comp.jpg}
+\end{center}
+
+\mn Let's go back and answer the first question in each of our introductory bullet points using the binomial distribution.
+
+\begin{itemize}
+\item If $X$ = number of heads in five tosses, then $X \sim Bin(5,1/2)$ so
+$$
+P(X=2) = C_{5,2} (1/2)^2(1-1/2)^3 = 5/16.
+$$
+\item If $Y$ is the number of sixes in 10 rolls, then $Y \sim Bin(10,1/6)$ so
+$$
+P(Y=2) = C_{10,2} (1/6)^2 (1-1/6)^8 \approx 0.291
+$$
+\item If $Z$ is the number of positive tests, then $Z \sim Bin(3,0.2)$ so
+$$
+P(Z=1) = C_{3,2}0.8^2(1-0.8) = 0.384.
+$$
+\end{itemize}
+
+\mn Note that if $X \sim Bin(n,p)$ and we want to compute $P(a \leq X \leq b)$ for some integers $a,b$, then we must add up the pmf over all values of $x$ between $a,b$:
+$$
+P(a \leq X \leq b) = \sum_{x=a}^b \binom{n}{x} p^x (1-p)^{n-x}.
+$$
+Putting in $a = 0$ would give $P(X \leq b)$. This can get rather tedious to do by hand so we'll limit hand calculations of this type to things like $P(X \leq 1)$ or, using the law of complements, $P(X > 2) = 1- P(X\leq 1)$.
+
+\mn Here's one more famous application called a Random Walk. Despite the ridiculous statement of this exercise, its actually a pretty important model. Examples 2.7 to 2.11 in the book are also worth a read.
+
+\begin{exercise}
+  Barney walks out of Moe's Tavern and randomly picks a direction (left or right) to walk down the street. Every time he reaches the end of a block, he gets confused and even though he has enough wits to stay on the street, he can't remember which direction he was going so he again picks a random direction to go independently of what happened at the previous block. What is the probability that he ends up back at the bar after exactly eight turns?
+\end{exercise}
+
+\mn In order for this to happen, Barney must move away from the bar four times and towards the bar four times. Therefore, the question is equivalent to asking what is the probability of getting 4 heads in 8 tosses of a fair coin, a random variable that is $Bin(8,1/2)$. The probability in question is thus
+$$
+\binom{8}{4} (1/2)^8 = 70/256.
+$$
+
+
+\mn The expected value of a Binomial random variable is particularly easy if you remember linearity. Defining $X_i$ to be 1 if the $i$th trial is a success and 0 otherwise, then
+$$
+E(X_i) = 1(p) + 0(1-p) = p.
+$$
+Since
+$$
+X = \sum_{i=1}^n X_i
+$$
+we have
+$$
+E(X) = n E(X_i) = np.
+$$
+Returning to our previous examples:
+\begin{itemize}
+  \item The expected number of heads in five tosses is $5(1/2) = 2.5$.
+  \item The expected number of sixes in 10 rolls is $10(1/6) \approx 1.667$.
+  \item The expected number of positive COVID tests is $3(0.2) = 0.6$.
+\end{itemize}
+
+\section*{Geometric Random Variables}
+
+\mn Finally, getting back to the second types of examples in the introduction, all of them are of the following form: keep repeating trials which have success probability $p$ until you see the first success and stop. If we let $X$ be the random variable denoting the number of trials required, then $X$ is called a geometric random variable with parameter $p$ ($X \sim Geom(p)$). Since the first $x-1$ trial must all be failures for the first success to occur on trial $x$, we have
+$$
+P(X = x) = (1-p)^{x-1}p
+$$
+and this holds for $x =1,2,3...$ (there is no limit since theoretically we could keep tossing). This is the standard form of the pmf for a geometric random variable. We can use it to answer all our deepest curiosities:
+\begin{itemize}
+  \item If we let $X$ be the trial on which we see the first heads, then
+  $$
+  P(X = 5) = (1-1/2)^4(1/2) = 1/32 \approx 0.031
+  $$
+  \item If we let $Y$ be the trial on which we see the first six, then
+  $$
+  P(Y= 10) = (1-1/6)^9(1/6) = 0.032
+  $$
+  \item If we let $Z$ be the trial on which we see the first positive result, then
+  $$
+  P(Z = 3) = (0.8)^2(0.2) =0.128.
+  $$
+\end{itemize}
+
+\mn Although I don't feel like repeating the details here\footnote{Although see the optional Tail Sum Formula section below}, a calculation in the book shows that
+$$
+E(X) = \frac{1}{p}.
+$$
+This formula both does and doesn't make intuitive sense to people. On one hand, if you think about die rolling where $p=1/6$, saying that the expected number of rolls until you see the first six is $1/p=6$ kind of seems right, but on the other hands, it seems odd to say that the expected number of coin tosses until you see heads is 2 and the expected number of tosses until you see tails is 2. To get some intuition about what's going on, it is helpful to develop some intuition by looking at a graph of the pmf for a couple different examples shown below. You can see that when $p=1/2$, the most likely value is 1, but when we don't get 1, we could have 2,3,4,5...
+
+\begin{center}
+  \includegraphics[scale=0.5]{geom_comp.jpg}
+\end{center}
+
+
+\mn Note that we can't show the whole pmf because the range of possible values is infinite, but since $P(X=x) \to 0$ as $x \to \infty$, most of them will be close to 0 anyways. In fact,
+$$
+(1-p)^{x-1} p < 0.01
+$$
+when
+$$
+x< 1+ \log(0.01)/\log(1-p)
+$$
+(here we are using the fact that $p \leq 1$ to get rid of it in the equation). When $p=0.5$, this upper bound is $7.64$ so we only need to show the first seven or eight. When $p=0.9$, we can expect a success much sooner and the bound decreases to 3.
+
+\mn Note that a useful formula for computing probabilities associated with the geometric distribution is
+\[
+P(X \le n) = \sum_{x=1}^n (1-p)^{x-1} p
+= p \sum_{y=0}^{n-1} (1-p)^y
+= \frac{p \bigl( 1 - (1-p)^n \bigr)}{1 - (1-p)}
+= 1 - (1-p)^n.
+\]
+
+\mn An intuitive way to understand this is to note that the event $X \le n$ occurs if and only if there is at least one success in the first $n$ trials. The complement of this event is that all of the first $n$ trials are failures, which gives
+\[
+P(X > n) = (1-p)^n.
+\]
+
+\mn Try your hand at the following exercises to practice using both the Binomial and Geometric distributions.
+
+\begin{exercise}
+Suppose that a randomly selected egg has Salmonella with probability 1/4, independent of other eggs in the batch. Calculate:
+    \begin{enumerate}[(a)]
+    \item The probability that we get at least one Salmonella egg in a dozen.
+    \item The probability that we get exactly three Salmonella eggs.
+    \item The probability that we do not get a Salmonella egg in the first four we draw.
+    \end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+Each time a new hurricane arrives a home experiences damage with probability 0.4, independent of what happened during previous hurricanes.
+\begin{enumerate}[(a)]
+    \item What is the probability that the house is damaged at least twice in 5 hurricanes?
+    \item What is the probability that it takes five hurricanes until the first damage event occurs?
+    \item What is the probability that it takes five hurricanes until the second damage event occurs? Hint: For this one, reason out that there must have been one damage event in the first four and then a second on the fifth.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+In Yahtzee, you roll five fair six sided dice. After the first roll, you are allowed to pick up as many of the five as you want to reroll. After the reroll, you are once again allowed to choose as many as you like to roll again. You get Yahtzee if at any point in this process, all five dice show the same number.
+    \begin{enumerate}[(a)]
+    \item What is the probability of getting Yahtzee on the first roll?
+    \item What is the probability that you get three of the same number on the first roll?
+    \item What is the probability that you get Yahtzee on the second roll given that you got three of one number on the first?
+    \item What is the probability of getting Yahtzee in the second or third roll given that you got three of one number on the first roll?
+    \end{enumerate}
+\end{exercise}
+
+
+\begin{exercise}
+Each time a modem transmits a bit, the receiving modem analyzes the signal to decide if it is a 0 or 1. For each bit, it makes an error with probability $p$ independent of previous bits.
+\begin{enumerate}[(a)]
+\item Let $X$ be the number of errors received in a string of 100 bits. What is the pmf of $X$ (in terms of $p$)?
+\item If $p=0.01$, what is the probability of receiving at most two errors in 100 bits?
+\item Suppose that transmission continues until the first error and let $Y$ denote the number of bits transmitted. What is the pmf of $Y$ (in terms of $p$)?
+\item If $p=0.01$, what is the probability that at least 30 bits will be transmitted before the first error?
+\item If $p=0.25$, what is the probability that at least two bits will be transmitted before the first errors occurs?
+\end{enumerate}
+\end{exercise}
+
+
+\section*{Multinomial Distribution (Optional)}
+
+\mn Section 2.2 concludes with a few examples demonstrating the use of the multinomial distribution. Recall from Module 1 that the number of rearrangements of letters in the word MISSISSIPPI is
+$$
+\frac{11!}{4!4!2!1!}
+$$
+because all the ``S'' letters, for example, are indistinguishable. In general, if we have $n_i$ items of type $i$, $i=1,..,k$, then the number of rearrangements is
+$$
+\frac{n!}{n_1!n_2!\cdots n_k!}
+$$
+where $n = \sum n_i$ is the total number of items. One can use this reasoning to extend the Binomial pmf to situations where we can choose from any one of $k$ types of items on $n$ independent trials.
+
+\mn Instead of generating the general formula, let's look at one example from the book. In more detail and recall our guiding principle of calculating probabilities as
+\begin{center}
+  (Number of Possible Outcomes) $\times$ (Probability of any individual outcome)
+\end{center}
+(Example 2.13) Suppose a baseball player gets a hit with probability 0.3, a walk with probability 0.1, and an out with probability 0.6. If they bat four times (and assuming the outcomes are independent), what is the probability they get 1 hit, 1 walk, and 2 outs? Well the probability of those events happening in order is
+$$
+(0.3)(0.1)(0.6)^2
+$$
+The number of ways to rearrange the sequence (H,W,O,O) is $4!/2! = 12$ so the probability is
+$$
+6 \times (0.3)(0.1)(0.6)^2 = 0.1296.
+$$
+Examples 2.12 and 2.14 are similar.
+
+\mn To demonstrate one more connection though, note that if we focus on just a single outcome, then the problem reduces to a Binomial one. For example, if we ask for the probability that the batter gets one hit in four at-bats, we can combine the outcomes walk and out to get
+$$
+C_{4,1} 0.3(0.7)^3.
+$$
+Similarly, the probability of one hit or walk would be
+$$
+C_{4,1} 0.4 (0.6)^3.
+$$
+
+
+\section*{Tail Sum formula (Optional)}
+
+\mn The argument for deriving the expected value of a geometric random variable relies on two facts. The first, is that the sum of a geometric series with $|r| < 1$ is
+$$
+\sum_{n=0}^{\infty} r^n = \frac{1}{1-r}.
+$$
+The second is the tail sum formula. This states that if $X$ takes on only nonnegative values, an alternative formual for expected value is
+$$
+E(X) = \sum_{j=1}^\infty P(X \geq j)
+$$
+To see why this holds, rewrite the definition as the double sum
+$$
+E(X) = \sum_{k=0}^\infty k P(X=k)  = \sum_{k=1}^\infty (\sum_{j=1}^k 1) P(X=k)= \sum_{k=1}^\infty \sum_{j=1}^k P(X=k).
+$$
+we have done two things here: dropped the $k=0$ term since it is 0 anyways and written $k$ as the sum of $k$ 1s (brilliant, right?). Now what we want to do is switch the order of the sums. If we sum over $j$ before $k$, we need $k \geq j$ so the sum is
+$$
+\sum_{k=1}^\infty \sum_{j=1}^k P(X=k) = \sum_{j=1}^\infty \sum_{k=j}^\infty P(X=k).
+$$
+Since
+\[
+\sum_{k=j}^\infty P(X=k) = P(X \geq k)
+\]
+we have proven the result.
+
+\mn The process for doing so is illustrated below. If we do $k P(X=k)$ first, we sum over rows, but if we do $P(X \geq j)$, we sum over columns.
+
+\begin{tikzpicture}[scale=0.8]
+
+% Draw grid (5x5 for illustration)
+\draw[step=1cm,gray,very thin] (0,0) grid (5,5);
+
+% Label y-axis with k values
+\foreach \y in {1,...,5} {
+  \node[left] at (0,\y-0.5) {$\y$};
+}
+
+% Label x-axis with j values
+\foreach \x in {1,...,5} {
+  \node[below] at (\x-0.5,0) {$\x$};
+}
+
+% Shade boxes for each row to illustrate "k ones"
+\foreach \y/\count in {1/1, 2/2, 3/3, 4/4, 5/5} {
+  \foreach \x in {1,...,\count} {
+    \fill[blue!30] (\x-1,\y-1) rectangle (\x,\y);
+  }
+}
+
+% Axis labels
+\node at (-0.8,5.5) {$k$};
+\node at (5.5,-0.8) {$j$};
+
+% Explanatory notes outside the picture
+\node at (2.5,6.2) {Columns $\to \Pr(X \ge j)$};
+\node[rotate=90] at (-2.0,2.5) {Rows $\to k\Pr(X=k)$};
+
+\end{tikzpicture}
+
+
+\mn Using these facts, if $X \sim Geom(p)$, we have
+$$
+E(X) = \sum_{j=1}^\infty P(X \geq j) = \sum_{j=1}^\infty (1-p)^{j-1} = \frac{1}{1-(1-p)} = 1/p.
+$$
+
+\section*{More Challenging Problems}
+
+\begin{exercise}
+(\emph{Modified Exam P}) A company establishes a fund of \$120 from which it wants to pay some amount $C$ to any of its 20 employees who achieve a high performance during the coming year. Each employee has a 2\% chance of achieving high performance, independent of other employees.
+    \begin{enumerate}[(a)]
+    \item What is the pmf for $N$ = number of employees achieving high performance in a given year?
+    \item Determine the smallest value of $k$ for which $P(N>k) \leq 0.01$.
+    \item Determine the maximum value of $C$ for which the probability that the fund will be inadequate to cover all payments for high performance is less than 1\%.
+    \end{enumerate}
+    \xyz{For $b$, $k=3$ so for c, $C=120/3=40$.}
+\end{exercise}
+    
+\begin{exercise}
+Suppose that $X$ is a positive, integer valued random variable with $P(X=x)=5P(X=x+1)$ for all $x \geq 0$. What is $P(X > 1)$? 
+\end{exercise}
+
+\end{document} 

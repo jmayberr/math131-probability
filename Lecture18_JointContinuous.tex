@@ -1,0 +1,291 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,
+slashbox,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Objective 8.2: Joint Continuous Distributions}}
+\end{center}
+
+\section*{Uniform examples}
+
+\mn Dealing with continuous joint distributions is a lot less intuitive than discrete so let's start with the uniform case. Recall that if $X$ is Uniformly distributed over some region $\Omega$, then probabilities can be computed as relatives lengths in one dimension or areas/volumes in larger dimensions. To demonstrate, consider the following example.
+
+\mn Suppose that Joe arrives at a bus stop at a time uniformly distributed between 6:50 and 7:10 am. His bus arrives at a time uniformly distributed between 7:00 and 7:15 am. What is the probability he makes the bus on any given day (assuming their arrival times are independent)?
+
+
+\mn Since their arrival times are uniform, this probability can be found by computing relative areas, but over a two-dimensional grid of possible arrival times. The sample space is shown below with the region where $J<B$ shaded in red:
+
+\begin{center}
+  \includegraphics[scale=0.3]{joebus.jpg}
+\end{center}
+
+\mn Represented in this way, we can compute the desired probability using the Law of Complements and basic geometry:
+$$
+P(J < B) = \frac{Red \; Area }{Total} = 1 - \frac{(1/2)(10)(10)}{20(15)} = 5/6.
+$$
+
+% Pass if $D+20 \geq J+15$ and $D \leq J$ which has area $1 - (1/2)(25/30)^2 - 1/2 \approx 0.15$.
+
+\section*{Continuous Definitions}
+
+\mn To connect this with how we defined non-uniform continuous distributions in the univariate case, recall that a ratio of interval lengths became an integral of the pdf over the favorable interval. So instead of
+$$
+P(X \in A) = |A|/(b-a) = \int_A \frac{1}{b-a} \, dx
+$$
+we do:
+$$
+P(X \in A) = \int_A f(x) \, dx
+$$
+where $A$ is some interval of values. For non-uniform bivariate continuous random variables, a ratio of region areas becomes a double integral of a joint probability density. This leads to the following definitions
+
+
+\begin{definition}
+  The joint probability density function of two continuous random variables $X,Y$ is a function $f(x,y)$ defined on the joint domain of $X,Y$ such that
+  $$
+  P( (X,Y) \in A) = \int \int_A f(x,y) \; dx dy.
+  $$
+  The marginal density function of $X$ (or $Y$) is given by\footnote{Remember my comment in the last notes about how those row and column totals would become important? Here they are in integral form.}
+  $$
+  f_X(x) = \int_y f(x,y) \; dy \quad \left(f_Y(y) = \int_x f(x,y) \; dx \right)
+  $$
+  and $X,Y$ are independent if
+  $$
+  f(x,y) = f_X(x)f_Y(y).
+  $$
+\end{definition}
+
+
+\mn The figure below shows an example of the joint pdf $f(x,y) = 4xy$, $0\leq x,y \leq 1$.
+
+\begin{center}
+  \includegraphics[width=5in]{joint_pdf1.jpg}
+\end{center}
+
+\mn To show that this is a valid pdf, compute\footnote{I am not going to write out the gory double integral calculation details in these notes. Life is too short.}
+$$
+\int_0^1 \int_0^1 4xy \, dx dy = 1.
+$$
+If you wanted to compute the probability that both $X$ and $Y$ are less than 0.5, you would switch the limits of integration to that interval:
+$$
+P(X \leq 0.5, Y \leq 0.5) = \int_0^{0.5} \int_0^{0.5} 4xy \, dx dy = 0.0625.
+$$
+For more complicated problems, I would suggest drawing the two-dimensional region you want to integrate over first. For example, we could also ask for
+$$
+P(X \geq Y) = \int \int_A 4xy \, dx dy
+$$
+where $A$ is the shaded triangular region below:
+\begin{center}
+  \includegraphics[width=5in]{region_x_less_y.jpg}
+\end{center}
+Remember that we are NOT computing the area of this region anymore because the probabilities are not uniform. Instead, we are computing the VOLUME under the graph of $f(x,y)=4xy$ OVER this region. Using the spaghetti method\footnote{This was my Italian Calc 3 Professor's way of saying integrate over $y$ first as opposed to the salami method where we integrate over $x$ first.}, we can write the limits as
+$$
+P(X \geq Y) = \int_0^1 \int_0^x 4xy \, dy dx = 0.5.
+$$
+Ok, in this case it WAS the same as the area but that's just because the pdf is symmetric. Don't get used to it.
+
+\mn To demonstrate the calculation of marginal distributions, the marginal of $X$ would be
+$$
+f_X(x) = \int_0^1 4xy dy = 2x
+$$
+for $0 \leq x \leq 1$ and the marginal of $Y$ would be
+$$
+f_Y(y) = \int_0^1 4xy dx = 2y
+$$
+for $0 \leq y \leq 1$. See also Example 3.26 in the book for an additional example. Note also that once we have the marginal distributions, we can use them to compute statistics associated with $X$ and $Y$ for example
+$$
+E(X) = \int_0^1 x f_X(x) \, dx = \int_0^1 2x^2  \, dx = 2/3.
+$$
+
+\mn We can also define conditional distributions, for example
+$$
+f_{X\given Y} (x \given y) = f(x,y)/f_Y(y)
+$$
+which can be used to compute conditional probabilities, but we'll bypass this task to leave time for examples of how to compute probabilities in the independence case. 
+
+\section*{Computing Probabilities for Independent Continuous Variables}
+
+\mn Many of the applications for joint distributions that we'll look at in this class involve independent random variables $X,Y$. By analogy with our definition for discrete r.v.s, we say that $X,Y$ are independent if their joint distribution is the product of their marginals\footnote{Theorem 3.6 in the book says further than if you can factor the joint pdf as a product of g(x)h(y), then the two random variables are independent}:
+$$
+f(x,y) = f_X(x) f_Y(y).
+$$
+
+\mn More important than using this definition to check independence is using this definition to compute probabilities. For example, suppose that $X,Y$ are independent exponential r.v.s with parameters $\lambda_1, \lambda_2$, then the joint distribution of $X,Y$ is
+$$
+f(x,y) = \left(\lambda_1 e^{-\lambda_1 x}\right)\left(\lambda_2 e^{-\lambda_2 x}\right) = \lambda_1 \lambda_2 e^{-\lambda_1 x - \lambda_2 y}
+$$
+for $x,y \geq 0$. We can use this fact to answer the following questions:
+\begin{itemize}
+  \item Suppose that the lifetime of lightbulb's is exponentially distributed. Elizabeth has a brand of lightbulb with a stated mean life of eight months and John has a lightbulb with a mean lifetime of six months. If they start using them at the same time, what is the probability that John's lightbulb will last longer than Elizabeth's?
+  \item If they don't use John's bulb until Elizabeth's burns out, what is the probability that the combined lifetime of the two bulbs will be more than 18 months?
+\end{itemize}
+\mn To answer these questions, let $X,Y$ be the lifetimes of Elizabeth and John's bulbs in months and assume $X,Y$ are independent. Since the expected value of an $\exp(\lambda)$ r.v. is $1/\lambda$, we have $X \sim \exp(1/8)$ and $Y \sim \exp(1/6)$ so the joint distribution of $X,Y$ is
+$$
+f(x,y) = \frac{1}{48} e^{-x/8-y/6}
+$$
+for $x,y \geq 0$. The first question is asking for
+$$
+P(X < Y) = \int_0^\infty \int_0^y f(x,y) \; dx dy \approx 0.43.
+$$
+The second is asking for
+$$
+P(X + Y > 18) = 1 - P(X+Y \leq 18) = \int_0^{18-y} \int_0^y f(x,y) \, dx dy \approx 1 - 0.73 = 0.27
+$$
+See also Example 3.28 in the book for a more general example of this type of problem.
+
+\mn Mostly we will use joint distributions to look at these types of ``triangular'' regions, but one other application is in the distribution of the min or max of two random variables. This can arise in the following two modifications of the above application:
+\begin{itemize}
+  \item If they use both bulbs at the same time, what is the probability that they both last more than 12 months?
+  \item What is the probability that at least one lasts more than 12 months?
+\end{itemize}
+The first question is asking for $P(\min(X,Y) > 12)$ while the second is asking for $P(\max(X,Y)> 12)$. Here is a plot which compares the regions of integration for these problems (bottom two graphs) with the previous two problems (top two graphs):
+
+\begin{center}
+  \includegraphics[width=5.5in]{exp_regions.jpg}
+\end{center}
+
+\mn You could do about setting the integrals up, but think first/integrate second. There is an easier way for min/max problems when $X,Y$ are independent. In order for $\min(X,Y) > 12$, we need both $X > 12$ and $Y >12$. So by independence:
+$$
+P(\min(X,Y) > 12) = P(X > 12)P(Y>12).
+$$
+Then you can use the cdfs of $X,Y$ to get
+$$
+P(X > 12) = 1 - P( X \leq 12)= 1 - (1-e^{-12/8}) \approx 0.22
+$$
+and
+$$
+P(Y > 12) = e^{-12/6} \approx 0.14
+$$
+so that
+$$
+P(\min(X,Y) > 12) \approx (0.22)(0.14) = 0.03.
+$$
+
+\mn For max problems, the trick is that $\max(X,Y) \leq a$ if and only if both $X \leq a$ and $Y \leq a$ so
+$$
+P(\max(X,Y) > 12) = 1-P(\max(X,Y) \leq 12) = 1 - P(X \leq 12)P(Y\leq 12).
+$$
+I'll leave it to the reader to plug shit in at this point.
+
+
+% \section*{A nonindependent example}
+
+% 
+
+\section*{Exercises}
+
+\begin{enumerate}[(1)]
+\item (Uniform) Suppose two people agree to meet for coffee and each will arrive at independent randomly chosen times between 11:00 and 12:00. What is the probability that the first one will not have to wait more than 10 minutes for the other to arrive?
+\item (Uniform) John and Daniel meet up for lunch everyday in the following manner. John leaves his office at a random time between noon and 12:15 pm and walks towards Daniel's office while Daniel independently does the same. It takes approximately one minute to walk between their offices. Calculate the probability that they meet in the hallway assuming their departure times are uniformly distributed between 12 and 12:15.
+\item (Uniform) John and Daniel each independently leave their dorm at a random time, uniformly distributed between 9:00 and 9:30 a.m., and walk the same path to the classroom building. However, they walk at different speeds: it takes Daniel 20 minutes to complete the journey, while it takes John 15 minutes. What is the probability that John will pass Daniel on his way to class?
+\item (Practice with double integrals) Suppose that $f(x,y) = (6/5)(x^2+y), \, 0 < x,y < 1$.
+\begin{enumerate}[(a)]
+\item Find the marginal densities of $X$ and $Y$
+\item Show that $X,Y$ are not independent.
+\end{enumerate}
+\item (Practice with double integrals) Suppose that $f(x,y) = 6x^2y, \, 0 < x,y < 1$.
+\begin{enumerate}[(a)]
+\item Find the marginal densities of $X$ and $Y$
+\item Show that $X,Y$ are independent.
+\end{enumerate}
+\item (Max/Min Uniforms) Suppose that $U,V \sim Unif[0,1]$. Find the pdfs of $X = \min(U,V), Y = \max(U,V)$. 
+\item (Min of Exponentials) Prove that the minimum of two exponential random variables is also an exponential random variable.   
+\item (Exam P Modified) Suppose that $X,Y$ are uniformly distributed over the region bounded by the $x$ and $y$ axes and the curve $y=1-x^2$. Compute $E(X)$ and $E(Y)$.
+%\begin{center}
+%  \includegraphics[width=5in]{unif_parabola.jpg}
+%\end{center}
+
+
+\end{enumerate}
+
+\section*{Appendix: More Fun with Joe's Bus}
+
+\mn We'll conclude these notes with one more example of using independent arrival time distributions to construct a joint pdf and consequently compute a desired probability. Suppose in the bus example that instead of arriving at uniformly distributed times, Joe arrives at times weighted towards 6:50 while the bus independently arrives at times weighted towards 7:00. One possibility would be to assume that Joe's arrival time (in minutes from 7:00) has marginal pdf
+$$
+f_J(y) = c_J(10-y), \; -10 \leq y \leq 10
+$$
+for some constant $c_J$ which makes this into a valid pdf while the bus' time has marginal pdf
+$$
+f_B(x) = c_B(15-x), \; 0 \leq x \leq 15
+$$
+for some constant $c_B$. Note that the limits on $x$ and $y$ are based on the restrictions that Joe always arrives within 10 minutes of 7:00 while the bus always arrives between 7:00 and 7:15. The constants $c_J,c_B$ should be chosen to make the integrals 1:
+\beqax
+\int_{-10}^{10} c_J(10-y) \; dy &=& 1 \Longrightarrow c_J = 1/200 \\
+\int_0^{15} c_B(15-x) \; dx &=& 1 \Longrightarrow c_B = 2/225.
+\eeqax
+By independence, the joint pdf of $J,B$ will be the product of the two marginals:
+$$
+f(x,y) = c_j c_B (15-x) (10-y)
+$$
+so to find the probability of Joe arriving before the bus, we just integrate this function over the complement of the red region in the graph above:
+\beqax
+P(J<B) &=& 1 - P(J\geq B) \\
+&=& 1 - \int_0^{10} \int_x^{10} f(x,y) \; dy \; dx \\
+&\approx & 1-0.13 = 0.87.
+\eeqax
+Note that in this scenario, Joe is much more likely to make the bus because most of the weight is placed on arrival times before the bus' earliest possible arrival of 7:00.
+
+
+
+
+
+\end{document} 

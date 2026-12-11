@@ -1,0 +1,238 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,
+slashbox,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}\left(#1\right)}
+\newcommand{\cov}[2]{\text{Cov}(#1,#2)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Law of Large Numbers}}
+\end{center}
+
+\mn Today we get to come full circle to answer one of our questions from week 1: how is the mathematical definition of probability connected to frequency? For example, we saw in Module 1 that if $F$ is the event that we Farkle on a single die roll (i.e. roll a 2,3,4,6), then counting outcomes (a technique that is justified by the axioms since all outcomes are equally likely) implies $P(F) = 2/3$ , but we also had the following simulation which shows that the relative frequency of Farkles seems to converge to the probability as the number of trials increases:
+\begin{center}
+  \includegraphics[width=4in]{farkles.jpg}
+\end{center}
+Similarly, if we toss a die a large number of times, the fraction of heads seems to converge to $1/2$, the theoretical probability:
+\begin{center}
+  \includegraphics[width=4in]{coin_tosses.jpg}
+\end{center}
+In Week 3, we also showed that the average value over repeated simulations of a random variable seemed to converge to its expected value. For example, with roulette winnings, our average winnings per round approaches our expect winnings for a single round $-1/19$:
+\begin{center}
+  \includegraphics[width=4in]{roulette.jpg}
+\end{center}
+Its all connected, I promise.
+
+
+\mn In these notes, we'll lay down some mathematical rigor behind these statements. The material shadows the development in 4.4. We are actually going to start by discussing the last figure and the discussion of that picture starts with the sample mean.
+
+\section*{Sample Means}
+
+\mn If $X_i$ is a sequence of iid random variables, $i = 1,2.,..n$, with common mean $\mu$ and standard deviation $\sigma$, then the sample mean is defined as the new random variable
+$$
+\bar{X} = \frac{S_n}{n} =  \frac{1}{n} \sum_{i=1}^n X_i.
+$$
+The random variable $\bar{X}$ models the following process that we used to generate the figures in the introduction:
+\begin{itemize}
+  \item Select $n$ independent samples from the distribution of a random variable $X$ ($X_i$ represents the $i$th draw)
+  \item Calculate the mean of the resulting observations
+\end{itemize}
+To illustrate with roulette, if $X_i$ is the winnings in round $i$, then $\bar{X}$ is the sample mean winnings per round. For example, if we play three rounds and get $X_1 = 1, X_2 = -1, X_3 = -1$, then $\bar{X} = -1/3$. As we have previously calculated, the expected value and standard deviation for a single round would be $\mu = -1/19$ and $\sigma \approx 1$. The graph above suggests that
+$$
+\bar{X} \to \mu
+$$
+in some sense of ``$\to$'' as $n \to \infty$
+
+\mn Before proving this must happen, let's give a formal argument of why we should expect this to happen. From linearity of expected value:
+$$
+E(\bar{X}) = \frac{1}{n} \sum_{i=1}^n E(X_i) = \frac{1}{n} n \mu = \mu.
+$$
+From independence and properties of variance
+$$
+\var{\bar{X}} = \frac{1}{n^2} \sum_{i=1}^n \var{X_i} = \frac{\sigma^2}{n}
+$$
+so that $\sigma(\bar{X}) = \sigma/\sqrt{n}$. Because it gets confusing to keep calling this the standard deviation of the sample mean (and easy to confuse it with the standard deviation of $X_i$), we often call this quantity the \textbf{standard error of the sample mean} (SEM). Notice that
+$$
+SEM = \sigma/\sqrt{n} \to 0
+$$
+as $n \to \infty$ which in essence says that the variability of the sample mean decreases. Therefore, it would make sense that the sample means $\bar{X}$ would converge to their average value $\mu$.
+
+\mn This decrease in variability is shown in the picture below for roulette. Here, we run 1000 simulations of sample means with $n=1,10,100,1000$. Looking at the values on the $x$-axis, you can see they cluster more tightly around the mean as $n$ increases.
+
+
+\begin{center}
+  \includegraphics[width=5in]{rouletteDecVar.jpg}
+\end{center}
+
+\section*{Chebyshev and the Elitists Strike Back}
+
+\mn A more rigorous proof of convergence relies on an equally important result called Chebyshev's Inequality which states that for any random variable $X$ with mean $\mu$ and standard deviation $\sigma$, we have
+$$
+P\left(|X - \mu|> \eps \right) \leq \frac{\sigma^2}{\eps^2}
+$$
+for any $\eps > 0$. Let's take a minute to appreciate what this is saying before we proceed because this is truly a tattoo worthy equation. For the standard normal distribution, we discussed the idea that 68\% of all observations are between $-1$ and 1, 95\% are between $-2$ and 2, and 99.7\% are between $-3$ and 3. If $X$ is a nonstandard normal, this means there is a 68\%, 95\%, and 99.7\% chance that $X$ is within 1, 2, or 3 standard deviations of its mean, respectively. Chebyshev's Inequality give us a bound on being more than $k$ standard deviations away from the mean for ANY distribution. Specifically, if we let $\eps  =k\sigma$ in the above inequality, we can see that
+$$
+P\left(|X - \mu|> k\sigma\right) \leq \frac{1}{k^2}
+$$
+or in other words, the chances of being more than $k$ standard deviations away from the mean is at most $1/k^2$. The table below shows the bounds for $k=1,2,3$ and compares them with the actual values from the normal distribution. Like most things in math (and life?), we sacrifice precision for generality.
+
+\begin{center}
+  \begin{tabular}{c|c|c}
+  $k$ & Chebyshev Bound & Normal Value
+   \\
+   \hline
+  1 & 1 & 0.32 \\
+  2 & 0.25 & 0.05 \\
+  3 & 0.11 & 0.003
+
+  \end{tabular}
+\end{center}
+
+%\begin{exercise}
+%  Compare the Chebyshev bounds with the probabilities of being within $k$ standard deviations of the mean for an $\exp(\lambda)$ random variable, $k=1,2,3$.
+%\end{exercise}
+
+\mn The proof of Chebyshev's Inequality is pretty straight forward although a little weird if you haven't seen such things before. The trick is to present some rather sloppy inequalities which relate $\var{X}$ back to the probability of $X$ being $\eps$ away from its mean. To do so, we define the ``indicator\footnote{In more advanced probability textbooks, you'll often see such random variables denoted by $\mathbf{1}_A$} '' random variable $Y$ to be 1 if $|X-\mu| >\eps $ and 0 otherwise. Then $Y$ is a Bernoulli random variable and since $Y \leq 1$, we have
+$$
+|X-\mu| \geq |X-\mu| Y \geq \eps  Y
+$$
+To justify the second inequality, you can look at two cases. In case 1, $Y=0$ in which case both $|X-\mu| Y = \eps Y = 0$. In case 2, $Y=1$ which means that $|X-\mu| \geq a$ by definition so again, $|X-\mu| Y \geq \eps  Y$. Squaring both sides of the inequality and taking expected value gives
+$$
+\var{X} \geq \eps^2 E(Y^2)
+$$
+But since $Y$ is Bernoulli, $E(Y^2) = E(Y) = P(|X-\mu| >\eps)$. Dividing both sides by $\eps^2$ proves the result.
+
+\mn With Chebyshev in hand, its a short step to the (Weak\footnote{The Strong Law of Large Numbers is stated in Theorem 4.8, but getting into the difference is too much for me to handle at this point in the semester.}) Law of Large Numbers (LLN) which formulates one sense in which $\bar{X}$ converges to $E(X)$. It says that for all $\eps > 0$,
+$$
+P(|\bar{X} - \mu| > \eps) \to 0
+$$
+as $n \to \infty$. We call this \textbf{convergence in probability} and write
+$$
+\bar{X}  \xrightarrow{p} \mu.
+$$
+The proof relies on the fact that $\var{\bar{X}} = \sigma^2/n$ so
+$$
+P(|\bar{X} - \mu| > \eps) \leq \sigma^2/(n\eps^2) \to 0
+$$
+as $n \to \infty$. The image below illustrates the LLN for our roulette example where $\mu = -1/19$ and $\sigma^2 \approx 1$. Here we show how all sample averages are within an $\eps$ band of $\mu$ for large $n$ using two values of $\eps = 0.1, 0.01$. The samples get inside the $\eps = 0.1$ band pretty quickly but take longer to make the 0.01 tolerance.
+
+\begin{center}
+  \includegraphics[width=4in]{rouletteLLN.jpg}
+\end{center}
+
+\section*{Bringing it back home: Frequency Interpretation of Probability}
+
+\mn Finally, to explain the Farkle and coin tossing pictures from the introduction, let $A$ be an event in some sample space with $P(A) = p$ and define $X_i$ to be a sequence of iid Bernoulli trials with success probability $p$. For example, $A$ could be the event that we Farkle in which case $p = 2/3$ or $A$ could be the event that we get a head in which case $p = 1/2$. The LLN says that
+$$
+\frac{1}{n} \sum_{i=1}^n X_i \xrightarrow{p} E(X_i) = p.
+$$
+The left side is counting the relative frequency of $A$'s occurrence and the right side is the probability that $A$ occurs. Yay.
+
+\section*{Further Application: Monte Carlo Integration}
+
+\mn The idea of estimating $P(A)$ or $E(X)$ via simulation is called Monte Carlo Simulation and one application is computing integrals. To show how this works, suppose that $f$ is a function defined on $[0,1]$ and we want to estimate
+$$
+\int_0^1 f(x) \, dx.
+$$
+Define $U_i$ to be iid Uniform[0,1] random variable. Then
+$$
+E[f(U_i)]  = \int_0^1 f(x) \, dx
+$$
+and
+$$
+\var{f(U_i)} = \int f^2(x) \, dx - \left[\int_0^1 f(x)\, dx \right]^2
+$$
+so as long as all the integrals above are actually finite, we have
+$$
+\frac{1}{n} \sum_{i=1}^n f(U_i) \xrightarrow{p} \int_0^1 f(x) \, dx
+$$
+as $n \to \infty$. The python code below shows how to use this relationship to estimate
+$$
+\int_0^1 x^2 \, dx = 1/3
+$$
+by sampling $n$ points from a Uniform[0,1] distribution. In the plot of the output, we can see that for large $n$, the sample means
+$$
+\bar{X} = \frac{1}{n} \sum_{i=1}^n f(U_i)
+$$
+get close to the actual value of 1/3.
+
+\begin{verbatim}
+def f(x):
+    return x**2
+
+def monte_carlo(f,n):
+    xbar=[]
+    for i in n:
+        u=np.random.rand(i)
+        xbar.append(np.mean(f(u)))
+    return xbar
+
+n=np.arange(0,10000,10)
+xbar=monte_carlo(f,n)
+
+\end{verbatim}
+
+\begin{center}
+  \includegraphics[width=4in]{mc_int.jpg}
+\end{center}
+
+
+\end{document} 

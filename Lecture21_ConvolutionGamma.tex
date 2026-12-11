@@ -1,0 +1,231 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,
+slashbox,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\cov}[2]{\text{Cov}(#1,#2)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - The Convolution Formula and the Gamma Distribution. }}
+\end{center}
+
+\mn In Module 8, we looked at examples where we computed probabilities associated with the sum of two independent random variables $X+Y$ and in Modules 9-10, we presented formulas for the expected value, variance, and moment generating functions of sums. We saw examples of situations where we could recognize the distribution of a sum by looking at MGFs (ex. the sum of two Binomial random variables is Binomial) and then showed that any sum of iid random variables is approximately normal for large $n$.
+
+\mn In these notes, we'll delve a bit deeper into the distribution of a sum in situations where $n$ is small and the sum does not lead to an easily recognizable MGF. We'll explore two classes of important distributions: the Gamma, which arises as a sum of exponentials and the negative binomial, which arises as the sum of geometric rvs. Some of the information in these notes can also be found in Section 4.2 of the book.
+
+\section*{Distributions of Sums: When MGFs fail}
+
+\mn If $X_1,X_2$ are independent normal random variables with means $\mu_1,\mu_2$ and variances $\sigma_1^2, \sigma_2^2$, respectively then the MGf of $X_i$ is
+$$
+M_i(t) = e^{\sigma_i^2 t^2/2+\mu_i t}
+$$
+so the random variable $Y = X_1+X_2$ has MGF
+$$
+M_1(t)M_2(t) = e^{(\sigma_1^2+\sigma_2^2) t^2/2+(\mu_1+\mu_2) t}
+$$
+which corresponds to a Normal distribution with mean $\mu_1+\mu_2$ and variance $\sigma_1^2 + \sigma_2^2$. In other words, the sum of two normal random variables is also a normal random variable.
+
+\mn This trick does not work for exponential random variables where the MGF is given by
+$$
+M(t) = \lambda/(\lambda-t)
+$$
+So if we look at the sum of two independent exponential random variables with the same parameter $\lambda$, the MGF becomes
+$$
+\lambda^2/(\lambda-t)^2
+$$
+which does not match the form of the MGF for an exponential with parameter $2\lambda$ (or any other paramater). In such situations, we need to try a more direct approach to get at the distribution of the sum\footnote{Unless you want to try to invert the MGF but good luck with that!}. The rest of these notes discuss this approach.
+
+\section*{Discrete Convolution}
+
+Suppose that we toss two fair six sided die and let $X,Y$ be the outcomes. Earlier in the semester, we derived the pmf of the random variable $S=X+Y$, the sum of the two numbers by counting outcomes. For example,
+$$
+P(X+Y = 4) = 3/36
+$$
+because there are three outcomes (1,3), (2,2), (3,1) leading to a sum of four. Another more systematic way of computing these probabilities that gives some insight into how to handle more complicated examples is to break the event $X+Y = n$ into a union of disjoint events based on the possible outcomes of $X,Y$:
+$$
+P(X+Y = n) = \sum_{k=1}^n P(\{X = k\} \cap \{Y=n-k\}) = \sum_{k=1}^n P(X = k) P(Y=n-k)
+$$
+This is called a \textbf{convolution} formula. To see how it applies in the die rolling case:
+\beqax
+P(X+Y = 4) &=& P(X=1)P(Y=3) + P(X=2)P(Y=2) + P(X=3)P(X=1) \\
+&=& 3(1/6)(1/6)
+\eeqax
+
+\mn For discrete problems, its usually easier to derive the pmf of $X+Y$ directly as opposed to relying on this formula\footnote{Unless you want to prove facts about discrete distributions - see Examples 4.11 and 4.12 in the book}. But for continuous problems, the convolution formula can be a nice shortcut to the usual cdf method for computing such probabilities.
+
+\section*{Continuous Convolution}
+
+
+\mn By analogy with the discrete convolution formula, the pdf of $S=X+Y$ for two continuous random variables $X,Y$ is
+$$
+f_T(t) = \int_{-\infty}^\infty f_X(x) f_Y(t-x) \, dx
+$$
+when $X,Y$ are independent. The hardest part of applying this formula is deciding where $f_Y(t-x) > 0$. . There are basically three different scenarios to worry about: when the ranges of $X,Y$ are finite, when they are positive, and when they are all real numbers.
+
+
+\mn As an example of the first, suppose that $X,Y$ are independent Uniform[0,1] r.v's and $T=X+Y$. Then $T$ will have range [0,2] and the pdf of $T$ will be
+$$
+f_T(t) = \int f_X(x) f_Y(t-x) \, dx = \int 1 \, dx
+$$
+but the limits will depend on $t$ because $f_X(x) = 1$ if and only if $0 \leq x \leq 1$ and $f_Y(t-x) = 1$ if and only if $0 \leq t-x \leq 1$ which is equivalent to $t-1 \leq x \leq t$. This means we have to consider two different cases depending on whether $t< 1 $ (in which case we integrate from $0$ to $t$) or $ t > 1$ (in which case we integrate from $t-1$ to $1$). As usual, this is easier shown than said. The dashed lines in the picture below show the sample space of $X,Y$ while the solid lines show lines $ y = t-x$ for the two cases of $t=0.5$ and $t=1.5$. In the first case (when $t \leq 1$), the line intersects the square below the diagonal so we need to integrate over $0 \leq x \leq t$, but in the second case (when $t \geq 1$), the line only intersects part of the square so we should integrate over $t-1 \leq x \leq 1$.
+
+\begin{center}
+  \includegraphics[width=5in]{uniform_sum.jpg}
+\end{center}
+
+\mn Bringing it all home, if $t \leq 1$, then we use the first case to get
+$$
+f_T(t) = \int_0^t 1 \, dx = t
+$$
+while if $t > 1$, then we use the second case to get
+$$
+f_T(t) = \int_{t-1}^1  1 \, dx = 2 - t.
+$$
+The plot below shows the graph of the pdf. Notice that it has the same ``tent-like'' structure as the pmf for the sum of two die rolls (which you'll recall peaks at 7 and symmetrically trails off in both ends).
+
+\begin{center}
+  \includegraphics[width=5in]{unif_sum_pdf.jpg}
+\end{center}
+
+
+\section*{The Gamma Distribution}
+
+\mn Sums of exponentials are easier (because the range of possible values is 0 to $\infty$ which matches the range of the sum) but also harder (because we have to integrate more shit). Suppose that $X,Y$ are independent exponential random variables with the same parameter $\lambda$. Then the convolution formula says that the pdf of $T=X+Y$ is
+\beqax
+f_T(t) &=& \int_0^t f_X(x) f_Y(t-x) \, dx \\
+&=&  \lambda^2 \int_0^t e^{-\lambda x} e^{-\lambda(t-x)}  \, dx \\
+&=& \lambda^2 t e^{-\lambda t}.
+\eeqax
+This is called a Gamma distribution\footnote{There is a connection with the Gamma function if you know what that is. Wait for it.} with shape parameter $n=2$ and scale parameter $\lambda$. Now suppose that we have the sum of three independent exponentials $T_3 = X+Y+Z$. Since we already found the distribution of $T = X+Y$, we can iterate our convolution formula:
+\beqax
+f_{T_3}(t) &=& \int_0^t f_T(x) f_Z(t-x) \, dx \\
+&=&  \lambda^3 \int_0^t x e^{-\lambda x} e^{-\lambda(t-x)}  \, dx \\
+&=&  \frac{\lambda^3 t^2}{2} e^{-\lambda t}.
+\eeqax
+In general (leave it to the reader; everyone's favorite hand waving statement), the distribution of the sum of $n$ independent exponentials has pdf
+$$
+f_n(t) = \frac{\lambda^n}{(n-1)!} t^{n-1} e^{-\lambda t}
+$$
+which is called a Gamma distribution with parameters $n, \lambda$. The graph below compares the results for several different values of $n, \lambda$.  Because of the flexibility in shape, the gamma distribution is often used for modeling skewed variables.
+
+\begin{center}
+  \includegraphics[width=5in]{gamma_comp.jpg}
+\end{center}
+
+\mn Ok, ready for it? The Gamma function (as some of you may know) is defined as the integral
+$$
+\Gamma(\alpha) = \int_0^\infty t^{\alpha-1} e^{-t} \, dt
+$$
+Integration by parts says that
+$$
+\Gamma(\alpha+1) = \alpha \Gamma (\alpha)
+$$
+If you iterate back, you can see that if $\alpha$ is an integer, then
+$$
+\Gamma(n) = (n-1)!.
+$$
+Therefore, the general Gamma distribution with parameters $\alpha, \lambda$ is defined as having pdf
+$$
+f(t) = \frac{\lambda^\alpha}{\Gamma(\alpha)} t^{\alpha-1} e^{-t}
+$$
+for $t \geq 0$. And if you don't know, now you know.
+
+
+\section*{Negative Binomial}
+
+\mn The geometric distribution is the discrete analog of the exponential distribution so a sum of geometric distributions is the discrete analog of the Gamma. To see what this looks like, suppose that $X,Y$ are independent Geometric($p$) r.v's. What is the distribution of $X+Y$? We could use convolutions but we could also argue as follows. $X$ counts the number of events until the first success in a series of Bernoulli trials with success with probability $p$ and $Y$ does the same. Since the trials are all independent, $X+Y$ counts the number of trials until two successes occur. This will happen on trial $k$ if and only if there is exactly one success and $k-2$ failures in the first $k-1$ trials and then the $k$th trial is also a success so
+$$
+P(X+Y = k) = \binom{k-1}{1} p^2(1-p)^{k-2}
+$$
+for $k \geq 2$. In general, this same line of reasoning could be used to determine the distribution of the sum of $r$ geometric random variables as the waiting time for the $r$th success. We have used this kind of argument before, but the pdf will be
+$$
+\binom{k-1}{r-1} p^r(1-p)^{k-r}, \, k = r, r+1,...
+$$
+This is called a negative binomial distribution.
+
+
+%\section*{Appendix: Sum of Normals}
+%
+%\mn The final example in Section 4.2 of the book looks at the sum of two independent normal random variables $X,Y$ with means $\mu_X,\mu_Y$ and standard deviations $\sigma_X, \sigma_Y$. The result in short is that the sum is still a normal distribution with mean $\mu_X +\mu_Y$ and standard deviation $\sqrt{\sigma_X^2 + \sigma_Y^2}$ (more on this ``pythagorean'' like identity later). The proof gets messy, but its important and a bit easier for the standard normal so let's prove it in that case here. Suppose that $Z_1, Z_2$ are independent standard normal random variables and let $T = Z_1 + Z_2$. We would like to show that $T \sim Normal(0,\sqrt{2})$. By the convolution formula,
+%$$
+%f_T(t) = \frac{1}{2\pi} \int_{-\infty}^\infty e^{-z^2/2} e^{-(t-z)^2/2} ,\ dz
+%$$
+%The exponents combine to get
+%$$
+%-z^2/2 - (t^2-2tz+z^2)/2 = (-t^2+2tz-2z^2)/2.
+%$$
+%Completing the square (yeah, we are going there) gives
+%$$
+%2tz-2z^2 -t^2= -2(z^2 - tz + t^2/4-t^2/4)-t^2 = -2(z+t)^2-t^2/2
+%$$
+%so
+%$$
+%f_T(t) = \frac{1}{2\pi} e^{-t^2/2}\int_{-\infty}^\infty e^{-(z+t)^2} ,\ dz.
+%$$
+%Now the integrand is almost the pdf of a Normal random variable with mean $\mu = -t$ and $\sigma = 1/\sqrt{2}$ (to cancel the $1/2$ in the exponent) so its integral is $\sigma \sqrt{2\pi} = \sqrt{\pi}$. That means
+%$$
+%f_T(t) = \frac{1}{2\sqrt{\pi}} e^{-t^2/4}
+%$$
+%which is the pdf for a Normal(0,$\sqrt{2}$) random variable.
+%
+%\mn We'll provide an easier method of proving this fact later by using MGFs
+
+\end{document} 

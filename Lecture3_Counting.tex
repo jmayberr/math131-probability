@@ -1,0 +1,304 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Counting Principles (Supplement for Section 1.2 ) }}
+\end{center}
+
+
+\mn I think that Section 1.2 is one of the easier sections to read\footnote{Minus the weird formatting on the binomial theorem part which is physically hard to read!} and recommend you do so. They have solid examples and a good flow through the various counting arguments. But to help you along anyways, here is a summary of some key facts and additional examples
+
+\section*{Summary of Counting Principles}
+
+
+\begin{enumerate}[(1)]
+\item (Multiplication Principle) If $A$ has $n$ possible outcomes and $B$ has $m$ possible outcomes, then there are $n \times m$ possible pairs of outcomes (and you can extend this easily to more than two events)
+\item (Permutations) If we let $P_{n,k}$ be the number of distinct \textbf{ordered} sequences of $k$ objects we can choose from a group of $n$ objects, then
+    $$
+    P_{n,k} = n \times (n-1) \times \cdots \times (n-k+1) = n!/(n-k)!
+    $$
+\item (Combinations) If we let $C_{n,k}$ (or alternatively, $\binom{n}{k}$) be the number of distinct \textbf{unordered} sets of $k$ objects we can choose from a group of $n$, then
+    $$
+    C_{n,k} = P_{n,k}/k!= \frac{n!}{k!(n-k)!}.
+    $$
+\item (More than two categories or multinomial) The number of ways a group of $n$ objects can be divided into $m$ groups of size $n_1,...,n_m$ is
+$$
+\frac{n!}{n_1!n_2!\cdots n_m!}
+$$
+(provided that the sum of the $n_i$ is $n$)
+\end{enumerate}
+
+\mn Note one special case of two is that $P_{n,n} = n!$ gives the number of ways to order $n$ items.
+
+\mn The latter three facts above essentially follow from repeated applications of the Multiplication Principle,
+with the caveat that in cases (3) and (4) we need to ``divide out'' identical outcomes.
+To see why, suppose we have three items $A,B,C$ and we want to choose two distinct letters.
+\begin{itemize}
+    \item If we care about the order in which they are chosen, there are
+    $3 \times 2 = 6$ possibilities: $AB, AC, BA, BC, CA, CB$.
+    \item If we care only about the set of letters we get, then each unordered pair
+    (e.g.\ $\{A,B\}$) corresponds to two of the ordered outcomes ($AB, BA$).
+    Thus, to count unordered outcomes we divide the ordered count (6) by $2$.
+\end{itemize}
+In general, if we have $n$ items and want to choose $k$, the number of ordered selections is
+\[
+P_{n,k} = n \times (n-1) \times \cdots \times (n-k+1) = \frac{n!}{(n-k)!}.
+\]
+Since each unordered outcome can be rearranged in $k!$ ways, we divide by $k!$ to obtain
+\[
+C_{n,k} = \frac{P_{n,k}}{k!} = \frac{n!}{k!(n-k)!}.
+\]
+You'll also commonly see combinations written as
+$$
+\binom{n}{k}
+$$
+which is my preference, but in the notes I'll stick to the C stuff to be consistent with the book.
+
+\mn To further illustrate some of the differences between these principles, consider the following problems
+
+\begin{exercise}
+Suppose that we have a class of nine applied and five elitist math people
+\begin{itemize}
+  \item How many ways are there to choose one applied math and one elitist to pair up for a project?
+  \item If I want all students to do an oral presentation, how many ways would there be to choose the order?
+  \item If I want to choose four students to give a presentation, how many ways are there to choose the order?
+  \item If I want to form a group of four to work on a project, how many choices are possible?
+  \item If I want to split the students into two groups of five and one group of four, how many ways are there to do this?
+\end{itemize}
+\end{exercise}
+
+\mn The answer to the first is $9 \times 5 = 45$ by the Multiplication Principle, the second is $14!$ (by repeated application of the multiplication principle), the third is $P_{14,4}$, the fourth is $C_{14,4}$, and the last is $14!/(5!5!4!)$. Boom
+
+\section*{Lotteries and Cards}
+
+\mn In Module 2, we'll cover some classic probability problems related to these topics. But first, we'll need to get used to counting outcomes and so we'll warm up with the next few exercises.
+
+\begin{exercise}
+Consider the California powerball lottery where you select five different numbers between 1 and 69. How many tickets are possible?
+\end{exercise}
+
+\mn Since the numbers must be distinct and we care only about which five numbers we get, there are
+$$
+C_{69,5} = 11,238,513
+$$
+possible tickets. Note that in the actual game, you also choose a separate red power ball number between 1 and 26 so you need to multiple the above by 26 to get the total number of combinations for the full game.
+
+\mn For our card game examples, we'll assume we are working with a standard 52 card deck in which cards have both a suit (d = diamonds, h = hearts, c = clubs, s = spades) and a rank (a = ace, 2, 3, 4, 5 ,6, 7, 8 ,9, 10, j = jack, q = queen, k = king). There are 13 cards of each suit and four cards of each rank and each possible suit-rank combination occurs once.
+
+\begin{exercise}
+In Blackjack, a player is dealt two cards from a standard deck. There are 16 cards with a value of 10 (four each of 10,j,q,k) and four cards with a value of 11 (a). A blackjack occurs if the sum of the two cards dealt to a player is 21.
+\begin{enumerate}[(a)]
+\item How many two card deals are possible?
+\item How many ways are there to get a blackjack ?
+\end{enumerate}
+\end{exercise}
+
+\mn For a, there
+$$
+C_{52,2} = 2652/2 = 1326
+$$
+distinct two card sets we could get. The multiplication rule implies there are $16\times4 = 64$ resulting in a blackjack.
+
+\mn We can also count deals for a higher number of cards as in five card draw Poker.
+
+\begin{exercise}
+Suppose that we deal five different cards from a standard 52 card deck.
+\begin{enumerate}[(a)]
+\item How many starting hands are possible?
+\item How many starting hands contain a straight (five cards in sequence)?
+\item How many starting hands contain a flush (five cards of the same suit)?
+\item How many starting hands contain four of a kind (four cards of he same rank)?
+\end{enumerate}
+\end{exercise}
+
+\mn The number of possible starting hands is $C_{52,5} = 2,598,960$. Now a straight can start with any of the following cards: a,2,3,4,5,6,7,8,9,10 (assuming we allow aces to count as high or low). Once you choose the starting card, the rest of the straight is determined up to suit. However, each card in the straight can come in four suits, so the total number of possible straights is
+\[
+10 \times 4^5 = 10240.
+\]
+We'll leave the last two to the reader for now and return to this problem in Module 2 when we work out probabilities for different poker hands.
+
+\section*{Coins, Dice, and Particle Physics}
+
+The previous examples dealt with sampling without replacement which forbids repeated outcomes, whereas coin tossing and die rolling are examples of sampling with replacement. In coin tossing, for example, we do not cut out the tails side of a coin after rolling it so the number of possible sequences of length $n$ is $2^n$. Similarly, if we were allowed to select the same number as many times as we like in power ball, the number of possible outcomes would be $69^5$ and the number of possible sequences of six die rolls we can get in Farkle is $6^6$. In general, sampling $n$ times with replacement from a group of $k$ items results in $k^n$ possible outcomes.
+
+\mn Die rolling is also a good application of the multinomial principle as in the following examples.
+
+\begin{exercise}
+Suppose we roll six distinguishable six-sided dice (i.e. order matters).
+\begin{enumerate}[(a)]
+\item How many ways are there to roll three sixes, two ones, and one five?
+\item How many ways are there to roll a straight (1,2,3,4,5,6)?
+\item How many ways are there to roll six of a kind?
+\end{enumerate}
+
+\end{exercise}
+
+\mn Following the multinomial principle, there would
+$$
+6!/(3!2!1!) = 60
+$$
+combinations that work for (a). We'll leave the other two to the reader and discuss some more complicated examples in the next notes when we start to transition back to probabilities.
+
+\mn Interestingly, another application of sampling with replacement problems is in thermodynamics and quantum mechanics where different types of particles run around (not literally, but you know what I mean) and occupy different energy states. In classical mechanics, particles are assumed to follow Maxwell-Boltzman mechanics which basically assumes the following: a system consists of $n$ particles that are distinguishable and can be in any one of $k$ possible energy states. In this case, if we label each ball with its energy state, then we can see that the number of possible configurations is $k^n$ by the same reasoning we used for coin tosses and die rolls.
+
+\mn In quantum mechanics, however, some particles like bosons\footnote{Alright, you got me. I have no idea what the fuck a boson is even after asking AI and getting some confusing answer about them being ``force messengers'' or some shit like that. I learn all my physics from Stranger Things and they haven't gotten into fundamental particles yet. Maybe Season 5. } behave in indistinguishable ways. Therefore, one cannot tell the difference between particles in each energy state and the number of configurations possible is smaller. To argue what it is, let's look at a different but perhaps easier to visualize problem. Suppose that we have 10 balls that look the same and we would like to organize them into three bins that are distinguishable. How many ways are there to do this? All that matters is how many balls there are per bin so we might as well put the balls in order and place dividers (represented by bars) to represent where we split the balls into bins. For example, the diagram below shows the configuration where all 10 balls are in the first bin:
+
+\vspace{12pt}
+
+\begin{tikzpicture}
+    % Draw the balls
+    \foreach \i in {1, 2, 3, 4, 5, 6, 7, 8, 9, 10} {
+        \filldraw[fill=blue!30] (\i, 0) circle (0.3);
+    }
+
+    % Draw the bars
+    \filldraw[fill=black] (11, -0.4) rectangle (11.2, 0.4);
+    \filldraw[fill=black] (12, -0.4) rectangle (12.2, 0.4);
+
+    % Add labels (optional)
+    %\node at (12, 0.7) {Bars};
+    %\node at (5.5, -1) {10 Balls};
+\end{tikzpicture}
+
+
+\mn This one would represent three balls in bin 1, three in bin two, and four in bin three.
+
+\vspace{12pt}
+
+\begin{tikzpicture}
+    % Draw the balls
+    \foreach \i in {1, 2, 3} {
+        \filldraw[fill=blue!30] (\i, 0) circle (0.3);
+    }
+    % First bar between the third and fourth balls
+    \filldraw[fill=black] (4, -0.4) rectangle (4.2, 0.4);
+
+    % Draw more balls
+    \foreach \i in {5, 6, 7} {
+        \filldraw[fill=blue!30] (\i, 0) circle (0.3);
+    }
+    % Second bar between the seventh and eighth balls
+    \filldraw[fill=black] (8, -0.4) rectangle (8.2, 0.4);
+
+    % Draw the remaining balls
+    \foreach \i in {9, 10, 11, 12} {
+        \filldraw[fill=blue!30] (\i, 0) circle (0.3);
+    }
+
+\end{tikzpicture}
+
+
+\mn From this we can see that the number of ball to bin arrangements is equivalent to the number of ways we can rearrange the balls and bars which is just
+$$
+\frac{12!}{10!2!} = C_{12,10}
+$$
+In general, if we have $n$ balls and $k$ boxes, we get
+$$
+C_{n+k-1,n}.
+$$
+
+
+\begin{exercise}
+Ziggy has 15 tennis balls that all look the same. His owners haphazardly throw them into four bins in the corner of the room. How many possible configurations are possible?
+\end{exercise}
+
+\mn In this case, we can apply the previous formula with $n=15, k=4$ or (my preference), argue it out from scratch by saying there are $(15+4)!$ ways to arrange the balls and dividing lines between bins, $15!$ ways to rearrange the balls, and $4!$ ways to rearrange the lines so we get
+$$
+\frac{19!}{15!4!} = C_{19,15}= 19*18*17*16/(4*3*2*1)=19*6*17*2 = 3876
+$$
+I wrote that shit out at the end just to show how one might reason it out by hand.
+
+\mn To connect this back with particles, treat the possible energy states as the bins and the particles as the balls. If we have $k$ states and $n$ particles, there are then
+$$
+C_{n+k-1,n}
+$$
+ways of splitting the particles into states. We could also apply this reasoning to dice
+
+\begin{exercise}
+How many possible outcomes are possible on the first roll in Farkle if the dice are indistinguishable and order doesn't matter?
+\end{exercise}
+
+\mn Apply the above result with $n = 6$ (the number of dice) and $k=6$ (the number of sides) to get $C_{11,6} = 462$. 
+
+
+\mn To conclude, this section shows we could add two more counting principles to the list from the start of this section
+
+\begin{description}
+  \item[(Sampling with replacement, distinguishable items)]
+  There are $k^n$ ways to select $n$ items with replacement from $k$ distinguishable types.
+
+  \item[(Sampling with replacement, indistinguishable items)]
+  There are $C_{n+k-1,n}$ ways to distribute $n$ indistinguishable items into $k$ distinguishable groups.
+\end{description}
+
+\mn The label on the second may be confusing because it doesn't seem at first glance that it has to do with sampling at all. To make the connection, suppose we do sample $n$ times from $k$ items with replacement (like in die rolling), but we only count how many times each of the $k$ items occurred. Then this would be equivalent to splitting $n$ items into $k$ boxes. You can call the second point ``stars and bars'' problems if it makes it easier to remember (I know we used circles and bars but that just doesn't have the same ring).
+
+% Thirteen friends are going out to dinner. 
+%How many ways are there for the friends to arrange themselves if the table they sit at is rectangular?
+%How many ways are there for the friends to arrange themselves if the table is circular and two seating patterns that differ by rotation are considered the same? (eg. If you had three people, ABC would be the same as CBA at a circular table because everyone would be sitting next to the same person.) 
+%Suppose that the group of friends includes one happy couple. How many ways are there for them to arrange themselves around the circular table if the happy couple must sit together? 
+%Suppose that the group of friends includes one happy couple and one unhappy couple. How many ways are there for them to arrange themselves around the circular table if the happy couple must sit together and the unhappy couple must not sit together?   
+
+
+
+\end{document} 

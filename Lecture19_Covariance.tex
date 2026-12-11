@@ -1,0 +1,384 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,
+slashbox,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\cov}[2]{\text{Cov}(#1,#2)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Covariance and Correlation}}
+\end{center}
+
+
+\section*{Motivation}
+
+\mn When looking at a relationship between two continuous variables, one often wants to summarize the strength of the relationship between them with a statistic. For example, consider the scatterplot below in which we show data from a 1990s survey of 15 year olds in different countries. The variable plotted on the $x$-axis is the percentage who said they had tried Marijuana. The percentage on the $y$-axis is the percentage who have tried other drugs. The dashed lines are the means $\bar{x}$ and $\bar{y}$ of both variables.
+
+\begin{center}
+  \includegraphics[width=5in]{drugs.jpg}
+\end{center}
+
+\mn Looking at this graph we can see there is a clear relationship between the two variables being measured: countries that have a large percentage of 15 year olds who have used marijuana also tend to have a large percentage who have used other drugs. In other words, there is a ``positive correlation'' between the two. If we tried to draw a line to describe the relationship, it would have a positive slope.
+
+\mn On the other hand, consider the graph below which shows the proportion of voters who went for Trump in the 2016 election vs the proportion of state residents who are not white:
+
+\begin{center}
+  \includegraphics[width=5in]{trump.jpg}
+\end{center}
+
+\mn Here, higher values of $x$ tend to correspond with lower values of $y$ (and vica-versa), we would say that the variables have a ``negative correlation''. If the points were randomly scattered about space so that the best fitting line would basically be flat, we could say they have ``no correlation''. Here is an example of this from the same dataset, comparing unemployment rate with proportion voting for Trump:
+
+\begin{center}
+  \includegraphics[width=5in]{trump2.jpg}
+\end{center}
+
+\mn Moving towards our goal, we could quantify the strength of the correlation between points based on where the points lie relative to the means:
+\begin{itemize}
+  \item Points where $x_i - \bar{x} > 0$ and $y_i - \bar{y} > 0$ are evidence for a positive correlation (Quadrant I relative to the means in the above graph).
+  \item Points where $x_i - \bar{x} < 0$ and $y_i - \bar{y} < 0$ are evidence for a positive correlation (Quadrant III relative to the means in the above graph).
+  \item Points where $x_i - \bar{x} < 0$ and $y_i - \bar{y} > 0$ are evidence for a negative correlation (Quadrant II relative to the means in the above graph).
+  \item Points where $x_i - \bar{x} > 0$ and $y_i - \bar{y} < 0$ are evidence for a negative correlation (Quadrant IV relative to the means in the above graph).
+\end{itemize}
+Therefore, one might summarize the strength of the correlation (either positive of negative or zero) by taking a multiple of
+$$
+s_{x,y} = \sum (x_i -\bar{x})(y-\bar{y})
+$$
+Simply averaging these terms gives the \textbf{covariance} while standardizing measurements first leads to the \textbf{correlation}. We'll give the probability definition and examples over the next few sections.
+
+
+\section*{Covariance Definition and Example}
+
+\mn Suppose that we have two random variables $X,Y$ with joint pdf or pmf $f(x,y)$ and let $\mu_X, \mu_Y$ be the expected values of $X,Y$, respectively. Then the covariance of $X,Y$ is defined as
+$$
+\cov{X}{Y} = E[(X-\mu_X)(Y-\mu_Y)]
+$$
+This definition holds regardless of whether they are discrete or continuous but if they are continuous, the sum we used to motivate the definition becomes an integral. Before we compute for some examples, let's expand out the product to derive a simpler computational formula similar to the one we had for variance:
+\[
+E[(X-\mu_X)(Y-\mu_Y)] = E(XY) - \mu_X E(Y) - \mu_Y E(X) + \mu_X \mu_Y = E(XY)-\mu_X\mu_Y
+\]
+
+\mn To see how to use this in a discrete example, consider the following joint distribution:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+ & $Y=-1$  & $Y=1$ \\
+ \hline
+$X=-1$ & 1/8 & 3/8  \\
+\hline
+$X=1$ & 3/8 & 1/8  \\
+\hline
+\end{tabular}
+\end{center}
+
+\mn We need three quantities to compute the covariance:
+\begin{itemize}
+  \item $E(X)$
+  \item $E(Y)$
+  \item $E(XY)$
+\end{itemize}
+For the first two, we compute the marginals of $X,Y$ (which you'll recall are just $P(X=x) = 1/2, x=-1,1$ and same for $Y$) and then use the old school definitions to get
+$$
+E(X) = (-1)(1/2)+(1)(1/2) = 0
+$$
+and the same for $E(Y)$. For $E(XY)$, we compute the product for each possible combination $x,y$ and then multiply by the joint probabilities:
+$$
+E(XY) = (-1)(-1)(1/8) + (-1)(1)(3/8)+ (1)(-1)(3/8) + (1)(1)(1/8) = -1/2.
+$$
+Therefore,
+$$
+\cov{X}{Y} = -1/2 - (0)(0) = -1/2.
+$$
+The fact that the covariance is negative means that higher values of $Y$ are more likely to go with lower values of $X$ and vica-versa.
+
+\section*{Facts about Covariance}
+
+\mn Before we get into some continuous examples, here are some important facts\footnote{The astute student of linear algebra prowess may recognize that these are similar to the properties of dot/inner products. This is not coincidental. Covariance is essentially an inner product of the centered distributions for $X,Y$.}to note about covariance
+\begin{itemize}
+  \item $\cov{X}{X} = \var{X}$.
+  \item If $X,Y$ are independent, then $\cov{X}{Y} = 0$.
+  \item $\cov{aX+b}{Y} = a \cov{X}{Y}$.
+  \item $\cov{X}{Y} = \cov{Y}{X}$
+\item $\cov{X+Z}{Y} = \cov{X}{Y}+\cov{Z}{Y}$.
+\end{itemize}
+Most of these are pretty easy to prove. The first follows directly from the definition. For the second, if $X,Y$ are independent, then $E(XY) = E(X)E(Y)$ (see Theorem 4.5 in the book) so $\cov{X}{Y} = 0$. The others use some algebra and linearity of expected value. For example, to prove the third fact:
+\beqax
+\cov{aX+b}{Y}  &=& E[(aX+b)Y] - E[aX+b] E(Y) \\
+&=&  a E(XY) + bE(Y) - a \mu_X \mu_y - b E(Y) \\
+&=&  a \cov{X}{Y}.
+\eeqax
+Please take some time to try writing out proofs of the last two in a similar fashion. The homework will also explore an important application of these properties to linear models.
+
+\mn When two random variables have covariance 0, we say they are \textbf{uncorrelated}. The second fact above says that independent random variables are uncorrelated, but elitists know that just because $P$ implies $Q$, it does not mean that $Q$ implies $P$ and unfortunately, the converse is NOT true in this case. We'll provide a counterexample in the next section. The point is that we cannot use the terms uncorrelated and independent interchangeably, but independence implies uncorrelated.
+
+
+
+\section*{Continuous Example}
+
+\mn To gain some intuition for what covariance means in the continuous case, suppose that $X,Y$ are uniformly distributed over the region $0 < x < y < 1$, that is over the triangle with vertices (0,0), (1,0), and (1,1). In this case, the joint pdf is
+$$
+f(x,y) = 2, \, 0 < x < y < 1
+$$
+since the area of the region is 1/2. The three required quantities are
+$$
+E(XY) = 2 \int_0^1 \int_0^y xy \, dx dy = 1/4
+$$
+$$
+E(X) = 2 \int_0^1 \int_0^y x \, dx dy = 1/3
+$$
+and
+$$
+E(Y) = 2 \int_0^1 \int_0^y y \, dx dy = 2/3
+$$
+Therefore,
+$$
+\cov{X}{Y} = 1/4 - 2/9 \approx 0.03.
+$$
+The covariance is positive because of the restriction $x < y$: when $y$ is small, $x$ is also more likely to be small.
+
+\mn As another interesting example that demonstrates some of the subtleties of covariance and provides a counterexample to our statement that uncorrelated implies independence, suppose that $X \sim Unif[-1,1]$ and $Y = X^2$. Then
+$$
+E(XY) = E(X^3) = \int_{-1}^1 x^3 \, dx = 0
+$$
+and
+$$
+E(X) = 0
+$$
+so
+$$
+\cov{X}{Y} = 0.
+$$
+Thus even thought $X$ and $Y$ are clearly not independent, they have covariance 0.
+
+\mn The last example also demonstrates why in statistics we are so careful to throw the word ``linear'' into the following sentence: if $X,Y$ are uncorrelated, then there is no \emph{linear} relationship between $X,Y$. Some other type of relationship, such as the above quadratic, can still exist.
+
+
+\section*{More complicated continuous example}
+
+\mn As one more example, here's a problem from our old friend Actuarial Exam P that makes you wish you had never heard the word covariance. Suppose that $X,Y$ be continuous random variables with joint density function
+$$
+f(x,y) = \begin{cases}
+  \frac{8}{3} xy & 0 \leq x \leq 1, x \leq y \leq 2x \\
+  0 & \text{otherwise}
+\end{cases}.
+$$
+In this case, the pdf is similar in shape and symmetric in $x,y$, but the region of definition is the strange triangular region shown below:
+
+\begin{center}
+  \includegraphics[width=5in]{joint_region.jpg}
+\end{center}
+
+\mn As in the discrete case we need to compute $E(XY), E(X), E(Y)$. For the latter two we need the joint densities:
+$$
+f_X(x) = \int_x^{2x} (8/3) xy \, dy = 4x^3
+$$
+and
+$$
+f_Y(y) = \begin{cases}
+  \int_{y/2}^{y} (8/3) xy dx = y^3 & 0\leq y \leq 1 \\
+  \int_{y/2}^1 (8/3) xy dx = (4y-y^3)/3) & 1\leq y \leq 2
+\end{cases}
+$$
+Ooooh, they almost pulled a quick one with that piecewise calculation those little cotton headed ninny muggins! You have to look at it piecewise because the limits are different for $y$ between [0,1] vs [1,2]. Then we compute
+$$
+E(X) = \int_0^1 x(4x^3) \, dx = 4/5
+$$
+and
+$$
+E(Y) = \int_0^1 y(y^3) \, dy + \int_1^2 y(4y-y^3)/3 \, dy = 56/45.
+$$
+That was a pain in the ass. Kind of regretting my choice of example at this point. Finally, we need
+$$
+E(XY) = \int_0^1 \int_x^{2x} (xy)\left(\frac{8}{3} xy\right) \, dy dx = 28/27.
+$$
+Then
+$$
+\cov{X}{Y} = 28/27 - (4/5)(56/45) \approx 0.04.
+$$
+Yep, definitely regretting this one.
+
+
+
+\section*{From Covariance to Correlation}
+
+\mn Covariance suffers from one of the same issues as variance in that the units are all jacked. In fact the problem is worse because its units are units of $X$ times units of $Y$ so we need two standardizations. Its better to get rid of units entirely and look at
+$$
+\rho(X,Y) = \cov{(X- \mu_X)/\sigma_X}{(Y- \mu_Y)/\sigma_Y}
+$$
+This is called the correlation coefficient.
+
+\mn Correlation coefficients are dimensionless quantities so you can compare their values directly across examples. Using properties of covariance, note that
+$$
+\rho(X,Y) = \frac{\cov{X}{Y}}{\sigma_X \sigma_Y}
+$$
+which is usually how its defined. This helps us see that $\rho(X,Y) = 0$ if and only if $\cov{X}{Y} = 0$ which justifies us calling the latter ``uncorrelated'' even though it used covariance. Its a little harder to justify the following\footnote{See appendix. Its actually a version of the Cauchy-Schwartz Inequality}:
+\begin{quote}
+  For any random variable $X,Y$, $|\rho(X,Y)| \leq 1$ with equality if and only if $Y = aX + b$.
+\end{quote}
+If you accept this for now though, it gives us a helpful way of interpreting the correlation: values of $\pm 1$ indicate a linear relationship between $X$ and $Y$. Coupled with our early comment that $\rho(X,Y)=0$ means uncorrelated, we can say that values closer to 0 are evidence of less correlation between $X,Y$ while values closer to 1 indicated stronger relationships.
+
+\mn Let's see how to adapt our earlier covariance calculations to account for this scaling. For the discrete example, recall that $\cov{X}{Y} = -0.5$. Now we just need the variances. They are easy because $X^2 = Y^2 = 1$ implies that
+$$
+\var{Y} = \var{X} = E(X^2) - \mu_X^2 = 1-0.
+$$
+Therefore, in this case $\cov{X}{Y} = \rho(X,Y)$. The $-0.5$ can now be interpreted as saying that the two random variables have some negative correlation but far from perfect.
+
+
+\mn In the continuous example with joint pdf
+$$
+f(x,y) = 2, \, 0 < x < y < 1
+$$
+we have
+$$
+E(X^2) = 2 \int_0^1 \int_0^y x^2 \, dx dy = 1/6
+$$
+and
+$$
+E(Y) = 2 \int_0^1 \int_0^y y^2 \, dx dy = 1/2
+$$
+so $\sigma(X) = \sqrt{1/6 - (1/3)^2} \approx 0.24$ and $\sigma(Y) = \sqrt{1/2 - (2/3)^2} \approx 0.24$. Therefore,
+$$
+\rho(X,Y) \approx 0.03/0.24^2 \approx 0.52.
+$$
+This is more meaningful than the 0.03 covariance number. These random variables are about the same amount positively correlated as the discrete random variables were negatively correlated.
+
+\mn In the complicated continuous example, we need
+$$
+E(X^2) = \int_0^1 x^2(4x^3) \, dx = 2/3
+$$
+and
+$$
+E(Y^2) = \int_0^1 y^2(y^3) \, dy + \int_1^2 y^2(4-y^3)/3 \, dy = 5/3
+$$
+giving
+$$
+\sigma_X = \sqrt{\var{X}} = \sqrt{2/3 - (4/5)^2} \approx 0.16
+$$
+and
+$$
+\sigma_Y = \sqrt{\var{Y}} = \sqrt{5/3 - (56/45)^2} \approx 0.34.
+$$
+Then
+$$
+\rho(X,Y) \approx \frac{0.04}{0.16(0.34)} \approx 0.78.
+$$
+This means that $X,Y$ are positively correlated.
+
+\mn To illustrate this last fact, the plot below shows 100 samples from the joint distribution\footnote{To sample from joint distributions you need something called Acceptance-rejection sampling which is another great topic we won't have time to cover.} of $X,Y$. You can see why the correlation is fairly large and positive in this example as larger y corresponds to larger x and vice-versa.
+
+
+\begin{center}
+  \includegraphics[width=5in]{joint_xy.jpg}
+\end{center}
+
+%\section*{Covariance and Correlation of Bernoulli Trials}
+%
+%\mn In the next Module, we'll start studying sums of random variables in more detail and in fact, the book only briefly talks about covariance in this context during Section 4.2. Many of the examples there involve non-independent Bernoulli trials so I want to close these notes with an example. Recall that if $X$ is a Bernoulli($p$) r.v. then $P(X=1) = p$ and $P(X=0) = 1-p$. Recall also that $E(X) = p$.
+%
+%\mn For our example, suppose we have $N$ balls in an urn and $m$ are red. We select $n$ balls without replacement and let $X_i$ be 1 if ball $i$ is red and 0 otherwise. What is $\cov{X_i}{X_j}$ for $i \neq j$? First note that any given ball has probability $p=m/N$ of being red. Therefore, $X_i, X_j$ are themselves Bernoulli trials with
+%$$
+%E(X_i) = E(X_j) = p.
+%$$
+%Next note that $Y = X_iX_j$ is also a Bernoulli trial which will be 1 if and only if both balls $i,j$ are red. Thus,
+%$$
+%P(X_iX_j = 1) = m(m-1)/[N(N-1)]
+%$$
+%Therefore,
+%$$
+%\cov{X_i}{X_j} = m(m-1)/[N(N-1)] - (m/N)^2 = p(1-p)/(N-1).
+%$$
+%
+%
+%\mn Notice as $N \to \infty$ for a fixed $p$, $\cov{X_i}{X_j} \to 0$. This makes sense since when the population size $N$ is large relative to $m$, we are basically sampling with replacement and the outcomes of draws $i$ and$j$ are independent.
+
+\section*{Appendix: Cauchy Schwartz Inequality of Probability}
+
+\mn The Cauchy-Schwartz Inequality of Probability states that for any two random variables $X,Y$,
+$$
+|E(XY)| \leq \sqrt{E(X^2)E(Y^2)}.
+$$
+You may have seen a similar result in linear algebra: for any two vectors $u,v$,
+$$
+|(u,v)|\leq \|u\|_2 \|v\|_2
+$$
+where $\|\cdot\|$ is the two norm of a vector. To prove this result, let's just assume that $E(XY) \geq 0$. You can handle the other case by a similar manner. We first note that for any $t \geq 0$,
+$$
+E[(tX-Y)^2] \geq 0
+$$
+because the quantity on the left is nonnegative. Expanding out the quadratic gives
+$$
+t^2 E(X^2) - 2t E(XY) + E(Y^2) \geq 0
+$$
+for all $t$. The left side is an upward facing parabola with coefficients $a = E(X^2), b= 2 E(XY), c = E(Y^2)$ so it will be strictly nonnegative if and only if the discriminant
+$$
+b^2 - 4ac \leq 0.
+$$
+Plugging in $a,b,c$ gives the result. Note also that the only way for them to be zero is for $tX = Y$ for some $t$ (in other words if $X,Y$ are linearly related)\footnote{Technically, we just need $tX = Y$ ``almost surely'', but let's save that for graduate school.}.
+
+\mn The Cauchy-Schwartz (C-S) Inequality is related to correlation because if $E(X) = E(Y) = 0$, then
+$$
+\rho(X,Y) = \frac{E(XY)}{\sqrt{E(X^2)E(Y^2)}}
+$$
+so C-S says that $|\rho(X,Y)| \leq 1$. And if the two random variables don't have mean 0, one can just apply C-S to the centered r.v.s $X'=X - \mu_X, Y'=Y-\mu_Y$.
+
+% Visual Proof: https://youtu.be/mKg_gVagHy8
+
+\end{document} 

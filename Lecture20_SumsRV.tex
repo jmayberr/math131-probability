@@ -1,0 +1,337 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,
+slashbox,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}\left(#1\right)}
+\newcommand{\cov}[2]{\text{Cov}(#1,#2)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Expected value and variance of sums}}
+\end{center}
+
+\mn In last week's notes we looked at examples where we computed probabilities associated with the sum of two independent random variables $X+Y$. Knowing the distribution of a random variable (pmf, cdf, or pdf) is the best case scenario because you know exactly how its possible values are distributed and can compute all statistical properties such as mean, median, or standard deviation. However, there are some situations where it is overkill. For example, if you roll a die 100 times, do you need to know the probability that the sum is 100, 101, etc or is it enough to know the expected value and variance of the outcome to give you some ideas about what to expect? Usually the answer to that question is yes. In fact, we'll soon see that for sums of independent random variables, the mean and variance are enough to determine the limiting behavior of sums. The picture below shows a histogram of the simulated distribution of the sum of 100 die rolls along with a normal approximation that uses only the mean and variance of the sum. The approximation is pretty good and pretty soon we'll justify why (Central Limit Theorem anyone?)
+
+\begin{center}
+  \includegraphics[width=5in]{clt_dierolls.jpg}
+\end{center}
+
+\mn In these notes, we'll be discussing formulas for the expected value and variance of sums of two or more random variables. Most of this material is in Section 4.3 of the book (except the exert on MGFs)>
+
+\section*{Expected value and variance of a sum}
+
+\mn Since expected value is linear, we know that
+$$
+E(X+Y) = E(X) +E(Y)
+$$
+for any two random variables $X,Y$. Is there a similar fact for variance? Expanding out the computational formula and grouping terms gives
+\beqax
+\var{X+Y} &=& E[(X+Y)^2] - [E(X+Y)]^2 \\
+&=& E(X^2) + 2 E(XY) +E(Y^2) - \mu_X^2 - 2 \mu_X \mu_Y - \mu_Y^2 \\
+&=& E(X^2)- \mu_x^2 + E(Y^2) - \mu_Y^2 + 2 (E(XY)- \mu_X \mu_Y) \\
+&=& \var{X} + \var{Y} + 2 \cov{X}{Y}.
+\eeqax
+Therefore if $X,Y$ are independent, then
+$$
+\var{X+Y} = \var{X} + \var{Y}
+$$
+but otherwise we have a covariance adjustment factor.
+
+\mn To better understand this result, let's consider three experiments in which $X,Y$ are both Bernoulli$(1/2)$ random variables (i.e. coin flips)
+\begin{itemize}
+  \item In the first experiment, $X,Y$ are independent coin flips
+  \item In the second, $X=Y$.
+  \item In the third, $Y=1-X$.
+\end{itemize}
+
+\mn All three have $E(X) = E(Y) = p = 1/2$ and $\var{X} = \var{Y} = p(1-p) = 1/4$.  In the first case, $\cov{X}{Y} = 0$ because they are independent. In the second, $\cov{X}{Y} = \var{X} = 1/4$ and in the third, $\cov{X}{Y} = - \var{X} = -1/4$. By the variance formula above, in Case 1 we have:
+$$
+\var{X+Y} = 1/4 + 1/4 = 1/2
+$$
+while in Case 2:
+$$
+\var{X+Y} = 1/4 + 1/4  + 2 (1/4)= 1
+$$
+and in Case 3:
+$$
+\var{X+Y} = 1/4 + 1/4  + 2 (-1/4)= 0.
+$$
+Looking at the distributions of possible values in the three cases, this makes sense. Positive correlation (Case 2) increases the variance from the independent case while negative correlation (Case 3) decreases it.
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{c|c|c|c}
+$X+Y$ & Case 1 & Case 2 & Case 3 \\
+\hline
+0 & $\frac{1}{4}$ & $\frac{1}{2}$ & 0 \\
+1 & $\frac{1}{2}$ & 0 & 1 \\
+2 & $\frac{1}{4}$ & $\frac{1}{2}$ & 0 \\
+\end{tabular}
+\end{table}
+
+\section*{Sequences of iid random variables}
+
+\mn The two formulas for expected value and variance of sums from the previous section have natural analogs to sums of more than two random variables and will allow us to handle situations like our 100 die rolls from the introduction to these notes. First a word on some notation. If we have a sequence of random variables $X_i$, $i \leq n$, which are all independent and have the same distribution, we say that the $X_i$ are \textbf{independent and identically distributed or iid} random variables. Such sequences typically appear when we repeat the same experiment many times (eg. rolling a die 100 times) and record the results after each repetition. The sum
+$$
+S_n = \sum_{i=1}^n X_i
+$$
+would represent the sum of all die rolls in this application. As another example, suppose that we are playing 100 rounds of roulette, betting on black each round, and define $X_i$ to be the amount won in round $i$. Then $P(X_i = 1) = 9/19$ and $P(X_i = -1) = 10/19$ for all $i$ and the sum
+$$
+S_{100} = \sum_{i=1}^{100} X_i
+$$
+represents our net winnings at the end of the night. In general, understanding the behavior of sums of $n$ iid random variables is one of the primary goals of probability theory and statistics.
+
+\mn We can extend the arguments from the previous section to show that if $X_i$ are independent rv's, then
+$$
+E(S_n) = E\left(\sum_{i=1}^n X_i\right) = \sum_{i=1}^n  E\left(X_i\right)
+$$
+and
+$$
+\var{S_n} = \var{\sum_{i=1}^n X_i} = \sum_{i=1}^n  \var{X_i}.
+$$
+If the random variables are furthermore iid with common mean $\mu$ and variance $\sigma^2$, then the two formulas above reduce to
+$$
+E(S_n) = n \mu
+$$
+and
+$$
+\var{S_n} = n \sigma^2.
+$$
+To demonstrate how to use these formulas, consider our ``bet on black'' in roulette example. Recalling that $E(X_i) = -1/19$ and $\var{X_i} \approx 1$ from previous notes, we have
+$$
+E(S_{100}) = 100(-1/19) = -100/19
+$$
+and
+$$
+\var{S_{100}}  \approx 100 (1) = 100.
+$$
+
+\mn More generally, we can use these formulas as an easier method of calculating the variance of a Binomial random variable. Why? Because if  $X\sim$ Bin($n,p$), then $X = \sum_{i=1}^n X_i$ where the $X_i$ are Bernoulli random variables with parameter $p$. Since $E(X_i)= p$ and $\var{X_i} = p(1-p)$, we have $E(X) = np$ and $\var{X} = np(1-p)$.
+
+%\mn Another important application of these formulas for statistics in deriving properties of the sample mean defined as
+%$$
+%\bar{X} = \frac{S_n}{n}.
+%$$
+%By properties of expected value and variance,
+%$$
+%E( \bar{X}) = E(S_n)/n = \mu
+%$$
+%and
+%$$
+%\var{\bar{X}} = \var{S_N}/n^2 = \sigma^2/n.
+%$$
+%These are two of the most important formulas in statistics! We'll come back to them in the next Module and explain why.
+
+%Example 4.17 = Birthday Problem. Key here is that IF X_{i,j} = 1 when i,j match, then $X_{i,j}$ and $X_{k,\ell}$ are independent. This is obvious if they are for different pairs. If they share one person in common, then we are looking at the probability of three people matching which is 1/365^2 as well.
+
+\section*{Example with correlated random variables}
+
+\mn For correlated random variables, the formula for the variance of a sum becomes
+$$
+\var{\sum_{i=1}^n X_i} = \sum_{i=1}^n  \var{X_i} + \sum_{i=1}^n \sum_{j=1}^n \cov{X_i}{X_j}
+$$
+or equivalently,
+$$
+\var{\sum_{i=1}^n X_i} = \sum_{i=1}^n  \var{X_i} + 2 \sum_{1 \leq i \leq j \leq n} \cov{X_i}{X_j}
+$$
+due to the symmetry of covariance. To demonstrate how to use this result, suppose we have $N$ balls in an urn and $m$ are red. We select $n$ balls without replacement and let $X_i$ be 1 if ball $i$ is red and 0 otherwise. The $X_i$ are Bernoulli trials with parameter $p=m/N$ but they are not independent. In this case, $S_n = \sum X_i$ is a hypergeometric random variable that represents the number of success in $N$ draws without replacement. Linearity of expected value implies that
+$$
+E(S_n) = n E(X_1) = n p = n m/N
+$$
+which is the analog of the $np$ formula for the Binomial distribution. Furthermore, we know that
+$$
+\var{X_i} = p(1-p)
+$$
+but in order to compute $\var{S_n}$, we will also need to compute $\cov{X_i}{X_j}$ for $i \neq j$. To do so, note that the random variable $Y = X_iX_j$ is also a Bernoulli trial which will be 1 if and only if both balls $i,j$ are red. Thus,
+$$
+P(X_iX_j = 1) = m(m-1)/[N(N-1)]
+$$
+Therefore,
+$$
+\cov{X_i}{X_j} = E(X_iX_j) - [E(X_i)E(X_j)] = m(m-1)/[N(N-1)] - p^2 = -p(1-p)/(N-1).
+$$
+Since there are $n(n-1)/2$ such pairs to look at, we have ,
+\beqax
+\var{S_n} &=& n \var{X_i} + 2 [n(n-1)/2] \cov{X_i}{X_j} \\
+&=&  np(1-p) - n(n-1)p(1-p)/(N-1) \\
+&=& np(1-p)[1 - (n-1)/(N-1)]
+\eeqax
+
+
+\mn Notice as $N \to \infty$ for a fixed $p$, $\cov{X_i}{X_j} \to 0$. This makes sense since when the population size $N$ is large relative to $m$, we are basically sampling with replacement and the outcomes of draws $i$ and$j$ are independent. In this case, we would also get
+$$
+\var{S_n} \approx np(1-p)
+$$
+which is the formula for the variance of a binomial distribution.
+
+
+
+
+%\section*{MGFs of independent random variables}
+%
+%\mn MGFs can be used to identify the distribution of sums of random variables as well. Recall that the MGF of a random variable $X$ is the function $M_X(t) = E[e^{tX}]$ and it uniquely determines the distribution provided it is well defined in some interval containing $t=0$. Since
+%$$
+%E[e^{t(X+Y)}] = E[e^{tX}e^{tY}]
+%$$
+%we can easily calculate the MGF of a sum of independent random variables by
+%$$
+%M_{X+Y} (t) = M_X(t) M_Y(t).
+%$$
+%
+%\mn To see how this can be used, recall from a previous set of notes that the MGF of a Bin($n,p$) random variable is
+%$$
+%\big(p e^{t} + (1-p)\big)^{n}
+%$$
+%Suppose now that we have $X,Y$ independent binomial random variables with the same success rate $p$ but different numbers of trials $n,m$. What is the distribution of $X+Y$? Intuitively, it should be Binomial with parameter $n+m, p$ since we could think of $X+Y$ as the number of successes in $n+m$ trials but we can justify it rigorously using the MGFs since
+%$$
+%\big(p e^{t} + (1-p)\big)^{n} \big(p e^{t} + (1-p)\big)^{m} = \big(p e^{t} + (1-p)\big)^{n+m}
+%$$
+%
+%\mn This argument also works for Poisson random variables but not geometric, but that shouldn't come as a surprise. Geometric random variables count the number of trials until the first success so adding two together would count the number of trials until the second success. This is a negative binomial random variable. We'll explore some properties in the next notes.
+%
+%\mn Note also that if $X_i$ is an iid sequence all with the same MGF $M_X(t)$, then
+%$$
+%M_{S_n}(t) = [M_X(t)]^n
+%$$
+%We could have used this to get the MGF of a binomial since it is the sum of $n$ Bernoulli trials but we'll leave that fun exercise to the reader.
+
+\clearpage
+
+\section*{Exercises}
+
+% This was challenging 
+
+The purpose of these exercises is to lead you through two more complicated examples from the book: The Birthday Problem (4.17) and the Elevator Problem (4.19)
+
+\begin{enumerate}[(1)]
+\item (Variance of the number of birthday matches) Suppose we have $n$ people, and let
+\[
+X_{i,j} =
+\begin{cases}
+1 & \text{if people $i$ and $j$ have the same birthday},\\
+0 & \text{otherwise}.
+\end{cases}
+\]
+Let
+\[
+N = \sum_{1 \le i < j \le n} X_{i,j}
+\]
+be the total number of matching pairs of birthdays.
+
+\begin{enumerate}[(a)]
+    \item Calculate $\mathbb{E}[N]$. \\
+    \textit{Hint: First compute $E(X_{i,j}) = P(X_{i,j} = 1)$ by looking at the probability of two random people sharing a birthday. }
+
+    \item Define
+    \[
+    Y = X_{i,j} X_{k,\ell},
+    \]
+    which is $1$ if all involved people share the same birthday, and $0$ otherwise. Compute $\mathbb{E}[Y]$ in the following two cases:
+    \begin{enumerate}[(i)]
+        \item The four indices $i,j,k,\ell$ are all distinct meaning we are looking at two separate pairs of birthday matches
+        \item $j=k$ but $i \neq \ell$ meaning we are looking at the event that three people share a birthday. 
+    \end{enumerate}
+    Note: The answers should be the same for both!
+
+    \item Use the result in part (b) to show that
+    \[
+    \text{Cov}(X_{i,j}, X_{k,\ell}) = 0.
+    \]
+
+
+    \item Compute $\text{Var}(N)$. \\
+
+\end{enumerate}
+
+\clearpage
+
+\item (Variance of number of stops) Suppose there are $10$ people on a $7$-floor elevator. Each person is equally likely to get off at any floor, independently of the others. Let $N$ be the number of floors at which the elevator \emph{does not stop}.
+
+\begin{enumerate}[(a)]
+    \item Let
+    \[
+    X_i =
+    \begin{cases}
+    1 & \text{if no one gets off at floor $i$,}\\
+    0 & \text{otherwise.}
+    \end{cases}
+    \]
+    Compute $\mathbb{E}[X_i]$. \\
+    \textit{Hint: Consider the probability that each of the 10 people does \emph{not} get off at floor $i$.}
+
+    \item Use the result from (a) to compute $\mathbb{E}[N]$. \\
+    \textit{Hint: $N = \sum_{i=1}^{7} X_i$.}
+
+    \item Define
+    \[
+    Y = X_i X_j,
+    \]
+    which is $1$ if no one gets off at floors $i$ and $j$, and $0$ otherwise. Compute $\mathbb{E}[Y]$. \\
+    \textit{Hint: Consider the probability that each person avoids both floors $i$ and $j$.}
+
+    \item Use your answer from (c) to compute a formula for $\text{Cov}(X_i, X_j)$. \\
+
+
+    \item Finally, compute a formula for $\text{Var}(N)$. \\
+\end{enumerate}
+
+\end{enumerate}
+
+\end{document} 

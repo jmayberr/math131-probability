@@ -1,0 +1,436 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,sectsty,url,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+\newcommand{\xyz}[1]{{\color{blue} #1}}
+%\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+\pagestyle{myheadings}
+\markright{Math 131, Module 3.2 Notes}
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Tree Diagrams and Two-Stage Experiments}}
+\end{center}
+
+Note: This section is a supplement for Sections 5.2 and 5.3 of the textbook.
+
+\section*{Introduction}
+
+\mn Consider the following two motivational exercises, both of which we could potentially answer with counting arguments:
+\begin{itemize}
+  \item In the casino game of roulette, there are 38 slots labelled 0, 00, and 1-36. Eighteen of the slots are red, 18 are black, and two are green. There are numerous bets one can place in the game. One is an even bet on black meaning that you lose your money if the ball doesn't land on black and you double your money if it does. Suppose we play two independent rounds of roulette and bet on black in both rounds. What is the probability that we come up even (meaning our net winnings are 0)?
+  \item Suppose we are dealt two cards in succession from a standard 52 card deck in blackjack. What is the probability that the first card has value 10 and the second is an ace?
+\end{itemize}
+
+
+\mn Both these problems involve \emph{multi-stage experiments}: situations in which we perform two or more chance experiments in succession and the final outcome of interest depends on the results of each individual experiment. For example, in problem 1, a roulette wheel is spun twice while in Problem 2, we draw two cards from a 52 card deck. Two-stage experiments like these can typically be solved using combinations, but (i) not everyone likes this, (ii) combinations only work when all outcomes are equally likely, and (iii) they can be difficult when we get to larger sample sizes. Thus it will benefit us to develop some other techniques for handling these involving the multiplication rule
+
+\section*{Independent Events}
+
+\mn If $A,B$ are independent, then $P(A \cap B) = P(A)P(B)$. This is often called the multiplication rule for independent events. It says that if the events in our multi-stage experiment are independent, then we can compute probabilities of more complex events by breaking them up into simpler components. For example, to answer the first question above, let $B_i$ be the event that we get black on play $i$, $i=1,2$. Then the event $E$ that we break even is the disjoint union of the two events $B_1 \cap B_2^C$ (win then lose) and $B_1^C \cap B_2$ (lose then win) which, if we assume the results of successive plays are independent, would have probabilities
+\beqax
+P(B_1 \cap B_2^C) &=& P(B_1)P(B_2^C) =  (18/38)(20/38) \approx 0.25 \\
+P(B_1^C \cap B_2) &=& P(B_1^C)P(B_2) (20/38)(18/38) \approx 0.25 \\
+\eeqax
+Adding these together we get
+$$
+P(E) = P(B_1 \cap B_2^C) + P(B_1^C \cap B_2) = 0.5.
+$$
+
+\mn A helpful organizational tool for handling calculations like this is a tree diagram. In tree diagrams, we can summarize the sample space of sequential chance experiments with nodes to represent outcomes and connections which represent possible branchings. Its easier just to show you than explain (note that I am using $\bar{A}$ to denote complements as opposed to $A^C$ here because it looked better):
+
+
+% The sloped option gives rotated edge labels. Personally
+% I find sloped labels a bit difficult to read. Remove the sloped options
+% to get horizontal labels.
+\begin{tikzpicture}[grow=right]
+\node[bag] {$\$0$ }
+    child {
+        node[bag] {$-\$1$}
+            child {
+                node[end, label=right:
+                    {$-\$2:\; P(\bar{B}_1\cap \bar{B}_2)=\frac{10}{19}\cdot\frac{10}{19}$}] {}
+                edge from parent
+                node[above] {$\bar{B}_2$}
+                node[below]  {$\frac{10}{19}$}
+            }
+            child {
+                node[end, label=right:
+                    {$+\$0:\; P(\bar{B}_1\cap B_2)=\frac{10}{19}\cdot\frac{9}{19}$}] {}
+                edge from parent
+                node[above] {$B_2$}
+                node[below]  {$\frac{9}{19}$}
+            }
+            edge from parent
+            node[above] {$\bar{B}_1$}
+            node[below]  {$\frac{10}{19}$}
+    }
+    child {
+        node[bag] {$+\$1$}
+        child {
+                node[end, label=right:
+                    {$+\$0:\; P(B_1\cap \bar{B}_2)=\frac{9}{19}\cdot\frac{10}{19}$}] {}
+                edge from parent
+                node[above] {$\bar{B}_2$}
+                node[below]  {$\frac{10}{19}$}
+            }
+            child {
+                node[end, label=right:
+                    {$+\$2:\; P(B_1\cap B_2)=\frac{9}{19}\cdot\frac{9}{19}$}] {}
+                edge from parent
+                node[above] {$B_2$}
+                node[below]  {$\frac{9}{19}$}
+            }
+        edge from parent
+            node[above] {$B_1$}
+            node[below]  {$\frac{9}{19}$}
+    };
+\end{tikzpicture}
+
+
+\mn In this diagram, you start on the left and choose one of the two initial branches depending on the outcome of the first spin: either black (top) or not black (bottom). The probabilities of each are denoted below the branches. After choosing your initial branch, you move to the node at the end and choose one of the next two possible sets of branches: black (top) or not black (bottom). Overall, this summarizes all four possible outcomes to the two-trial experiment (with net gain/loss at the leaf) and by independence, the probabilities of each ``endgame'' outcome can be found via multiplication of the branch probabilities which make up the path. Note that the tree breaks up the sample space into disjoint outcomes: you cannot end up at two different leaves on the same experiment! Therefore, by our basic probability axioms, you can calculate probabilities of events containing multiple outcomes by addition.
+
+\mn Note that trees are not limited to trials with only two possible outcomes: you can always add additional branches at any node. Nor are they limited to only two trials: you can continued adding new sequences of branches for as long as your heart desires (or your stomach can take!). Here are two more ``fun'' problems to enjoy with slightly more complicated trees and independent events
+
+\begin{exercise}
+(Martingale Strategy) One famous strategy for winning at roulette goes as follows: bet \$1 on black. If you win, go home. If not, bet \$2 on black and then go home no matter what happens. Let $W$ be the random variable denoting how much money you win in this strategy. What is $P(W > 0)$? What if we are allowed to double out bet one more time?
+\end{exercise}
+
+\mn For the original question, we get
+$$
+P(W) = P(B_1) + P(B_1^C \cap B_2) = 9/19 + (10/19)(9/19) \approx 0.72
+$$
+Looking pretty good! For three bets,its even better
+$$
+P(W) = P(B_1) + P(B_1^C \cap B_2) + P(B_1^C\cap B_2^C \cap B_3) \approx 0.72 + (10/19)^2(9/19) \approx 0.85.
+$$
+Let's all do the martingale!
+
+\mn The problem with this strategy becomes apparent when one looks at expected value. For the two bet case, when we lose we lose \$3 so
+$$
+E(W) = 1\times P(W=1)+(-3) \times P(W=-3) \approx -0.12.
+$$
+This is actually worse than just betting on black once. So its actually to the casino's advantage to have us all doing the martingale.
+
+\begin{exercise}
+(Example 5.7 from book, pg. 113) The Duke basketball team is playing in a four team tournament. In the first round they have any easy opponent that they will beat 80\% of the time but if they win that game they will play against a tougher team where their probability of success is 0.4. What is the probability that they will win the tournament?
+\end{exercise}
+
+\mn You can read the book for the solution.
+
+\section*{Dependent Events}
+
+\mn Now lets move onto the second introductory question about getting 21. IF our deck of cards was infinite and the proportions of each rank/suit stayed the same after each card was dealt, we could use independence; letting $T$ be the event that the first card has value 10 and $A$ the event that the second card is an ace, $A$ and $T$ are independent so we have
+$$
+P(T \cap A) = P(T) P(A) = (16/52)(4/52) \approx 0.024.
+$$
+But if the deck is not infinite, then $A$ is no longer independent of $T$ because removing a 10 from the deck actually increases the chances that the next card is ace. So what do we do?
+
+\mn In such cases, we return to the definition of conditional probability
+$$
+P(A \given B) = \frac{P (A \cap B)}{P(B)}
+$$
+and multiply both sides by $P(B)$ to get a new formula known as the \emph{multiplication rule}:
+\beq \label{multrule}
+P (A \cap B) = P(A \given B) P(B)
+\eeq
+Note that ff $A,B$ are independent, this simplifies to $P(A \cap B) = P(A)P(B)$, but it helps us with more general situations where dependence holds. In the blackjack examples, we know that
+$$
+P(A \given T) = 4/51
+$$
+because after $T$ occurs, there are now only 51 cards in the deck, but four are still aces. So
+$$
+P(T \cap A) = P(A \given T) P(T) = (4/51)(16/52) \approx 0.024.
+$$
+
+\mn Oh wait, that didn't make much difference did it? To understand a little better what's going on, try the following
+
+
+\begin{exercise}
+A statistics class consists of 3 hobbits and 2 elfs. Each week, one student is randomly selected to receive a wafer of lembas. What is the probability that hobbits are selected in consecutive weeks if
+\begin{enumerate}[(a)]
+\item once selected, a student is removed from the pool in future weeks.
+\item once selected, a student is put back in the pool for future weeks.
+\end{enumerate}
+Repeat (a) and (b) for a class of 60 hobbits and 40 elfs.
+\end{exercise}
+
+\mn The scenario in (a) is called sampling without replacement and the scenario in (b) is sampling with replacement. The table below compares the answers. Notice that for a small class size, the difference between the answers is quite large, but for the larger sample size, it doesn't really matter because removing one student from the class is just a ``drop in a bucket''.
+
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Variable Name} & \textbf{Variable Value} \\ \hline
+Five students with removal & $\frac{\binom{3}{2}}{\binom{5}{2}} = \frac{3}{10} = 0.3$ \\ \hline
+100 students with removal & $\frac{\binom{60}{2}}{\binom{100}{2}} = \frac{1770}{4950} \approx 0.357$ \\ \hline
+No removal & $0.6^2 = 0.36$ \\ \hline
+\end{tabular}
+\end{center}
+
+\mn You can also use tree diagrams to denote scenarios involving dependent events, but the probabilities on the second set of branches change depending on what happened first. For example, suppose we draw two cards from a standard 52 card deck without replacement and ask for the probability of getting two aces. The tree diagram below shows all possible outcomes:
+
+
+\begin{tikzpicture}[grow=right]
+\node[bag] {$0$ aces }
+    child {
+        node[bag] {$0$ aces}
+            child {
+                node[end, label=right:
+                    {0 aces: $\frac{48}{52}\cdot\frac{47}{51}$}] {}
+                edge from parent
+                node[above] {$\bar{A}_2$}
+                node[below]  {$\frac{47}{51}$}
+            }
+            child {
+                node[end, label=right:
+                    {1 ace: $\frac{48}{52}\cdot\frac{4}{51}$}] {}
+                edge from parent
+                node[above] {$A_2$}
+                node[below]  {$\frac{4}{51}$}
+            }
+            edge from parent
+            node[above] {$\bar{A}_1$}
+            node[below]  {$\frac{48}{52}$}
+    }
+    child {
+        node[bag] {1 ace}
+        child {
+                node[end, label=right:
+                    {1 ace: $\frac{4}{52}\cdot\frac{48}{51}$}] {}
+                edge from parent
+                node[above] {$\bar{A}_2$}
+                node[below]  {$\frac{48}{51}$}
+            }
+            child {
+                node[end, label=right:
+                    {2 aces: $\frac{4}{52}\cdot\frac{3}{51}$}] {}
+                edge from parent
+                node[above] {$A_2$}
+                node[below]  {$\frac{3}{51}$}
+            }
+        edge from parent
+            node[above] {$A_1$}
+            node[below]  {$\frac{4}{52}$}
+    };
+\end{tikzpicture}
+
+\mn From this, we can calculate the probability of two aces is
+$$
+P(A_1 \cap A_2) = \frac{4}{52}\cdot\frac{3}{51} \approx 0.005.
+$$
+
+
+\mn If you would like some more practice with dependent events, do the following exercise
+
+\begin{exercise}
+  Go through Examples 5.8, 5.9, and 5.10 on page 113-114 of the textbook. Try to draw out the tree diagrams yourself before looking at the solutions.
+\end{exercise}
+
+%\begin{exercise}
+%In Texas Hold'em, each player is dealt two cards from a standard 52 card deck to begin play.
+%\begin{enumerate}[(a)]
+%\item What is the probability of getting two spades?
+%\item What is the probability of getting two cards of the same suit (ie.~two hearts or two spades, etc.)?
+%\item What is the probability of getting two aces?
+%\item What is the probability of getting two cards of the same rank (ie.~two aces or two kings, etc.)?
+%\item What is the probability of getting two cards of consecutive ranks (ie.~a 9 and a 10, a 2 and a 3, etc.)? For this problem, assume than an ace can be counted as either a low card or a high card.
+%\end{enumerate}
+%\end{exercise}
+
+\section*{Reversed Conditioning and Bayes'}
+
+A final application of tree diagram type reasoning arises in problems involving reverse conditional probabilities: situations where you are given information about $P(B \given A)$ but you actually want to know $P(A \given B)$. As an example, a German psychologist (Gigerenzer, 1995) gave 24 German doctors the following scenario:
+
+\begin{quote}
+The probability that one of these women has breast cancer is 1 percent. If a woman has breast cancer, the probability is 90 percent that she will have a positive mammogram. If a woman does not have breast cancer, the probability is 10 percent that she will still have a positive mammogram. Imagine a woman who has a positive mammogram. What is the probability that she actually has breast cancer?
+\end{quote}
+
+\mn Eight of the 24 doctors thought the chances were 10 percent or less, 8 thought the chances were greater than 90 percent, and the remaining 8 guessed somewhere between 50 and 80 percent. When American doctors were given the same scenario, 95 of 100 guessed 75 percent. What is the correct answer?
+
+\mn To break this down more, let $B$ be the event that the woman has breast cancer so that from the information provided, $P(B) = 0.01$. Let $M$ be the even that the mammogram is positive so $P(M\given B)=0.9$ and $P(M \given B^C) = 0.1$. Then we want
+$$
+P(B \given M) = \frac{P(M \cap B)}{P(M)}
+$$
+Now by the multiplication rule
+$$
+P(M \cap B) = P(M \given B) P(B) = 0.9(0.01) = 0.009
+$$
+while
+$$
+P(M) = P(M \cap B) + P(M \cap B^C) = 0.9(0.01) + 0.1(0.99) = 0.009+0.099 = 0.108
+$$
+so their ratio is about 0.08. Looks like some of the German Doctors were right!
+
+\mn If you get confused by the formulas, we are just using this tree diagram:
+
+\begin{tikzpicture}[grow=right]
+\node[bag] {Random Woman }
+    child {
+        node[bag] {$\bar{B}$}
+            child {
+                node[end, label=right:
+                    {$P(M\cap \bar{B})=0.1 (0.99)$}] {}
+                edge from parent
+                node[below] {$0.1$}
+            }
+            edge from parent
+            node[below] {$0.99$}
+    }
+    child {
+        node[bag] {$B$}
+        child {
+                node[end, label=right:
+                    {$P(M\cap B)=0.9(0.01)$}] {}
+                edge from parent
+                node[below] {$0.9$}
+            }
+        edge from parent
+            node[below] {$0.01$}
+    };
+\end{tikzpicture}
+
+\mn Problems like these fall under the category of Bayes' Formula which is a general way of writing out the process above. The exact formula isn't critical at this point, but just so you have it in case you want to get a cool math tattoo, it can be written as
+$$
+P(B \given A) =\frac{P(A\given B)P(B) }{P(A\given B)P(B) + P(A \given B^C) P(B^C)}
+$$
+where $A,B$ are any two events. In practice, what we usually do is apply the definition of conditional probability to get
+$$
+P(B \given A) = \frac{P(A\cap B) }{P(A)}
+$$
+and then use the law of multiplication rule and the law of total probability to get the numerator and denominator, respectively.
+
+\section*{Moving beyond two events}
+
+In fact, there is no reason to restrict our attention to partitions of the sample space into $B$ and $B^C$. You can use the same reasoning to handle situations involving three or more events like in the following examples which demonstrate the multiplication rule and Bayesian reasoning, respectively.
+
+% Add multiple testing examples? 
+
+\begin{exercise}
+Suppose we roll a fair six-sided die and then flip coins based on the number rolled (i.e. if we roll a 3, we flip 3 coins, etc). What is the probability that we get three heads in this experiment?
+\end{exercise}
+
+Here, let $D_k$ denote the event that the die shows $k$ and $A$ the event that we get three heads. Then we can partition $A$ into the disjoint events $P(A \cap D_k)$ so that
+$$
+P(A) = \sum_{k=1}^6 P(A \cap D_k)  =  \sum_{k=1}^6 P(A \given D_k)P(D_k)
+$$
+Since $P(D_k) = 1/6$ and
+$$
+P(A \given D_k)= \frac{C_{k,3}}{2^k}
+$$
+for $k \geq 3$ and 0 for $k <3$, we have
+$$
+P(A) = \sum_{k=3}^6 \frac{C_{k,3}}{6(2^k)} = 1/6
+$$
+
+\begin{exercise}
+(\emph{Exam P}) Upon arrival at a hospital's emergency room, patients are categorized according to their condition as critical, serious, or stable. In the past year:
+    \begin{enumerate}[(i)]
+\item 10\% of the emergency room patients were critical;
+\item 30\% of the emergency room patients were serious;
+\item The rest of the emergency room patients were stable;
+\item 40\% of the critical patients died;
+\item 10\% of the serious patients died; and
+\item 1\% of the stable patients died.
+\end{enumerate}
+Given that a patient survived, what is the probability that the patient was categorized as serious upon arrival?
+\end{exercise}
+\mn It bothers me that they have serious, stable and survival, all of which start with ``s'' so we'll define $A =$ stable, $B=$ serious, and $C=$ critical for the initial categorizations. We'll then let $S$ be the event of survival. We want $P(B \given S)$ which we can write as
+$$
+P(B \given S) = \frac{P(B \cap S)}{P(S)}
+$$
+The numerator is $P(S \given B) P(B) = 0.9(0.3) = 0.27$. For the denominator, we add together all the ways for the patient to survive:
+$$
+P(A \cap S) + P(B \cap S) + P(C \cap S) = 0.99(0.6)+ 0.9(0.3)+0.6(0.1) =0.924
+$$
+so the answer is
+$$
+0.27/0.924 \approx 0.29.
+$$
+
+
+\mn Just for the edification of our actuary friends, here is one more Exam P practice problem.
+
+\begin{exercise}
+(\emph{Exam P}) An auto insurance company insures drivers of all ages. An actuary compiles the table of statistics shown below.
+\begin{center}
+  \begin{tabular}{c|c|c}
+  Age & Probability of Accident & Proportion of all insured drivers \\
+  \hline
+  16-20 & 0.06 & 0.08 \\
+  21-30 & 0.03 & 0.15 \\
+  31-65 & 0.02 & 0.49 \\
+  66-99 & 0.04 & 0.28
+  \end{tabular}
+\end{center}
+A randomly selected insured driver has an accident. Calculate the probability that the driver was age 16-20.
+\end{exercise}
+
+\mn You can calculate the answer in a similar fashion to the previous problem as:
+$$
+P(16-20\given A) = \frac{0.06*0.08}{0.06*0.08+0.03*0.15+0.02*0.49+0.04*0.28} \approx 0.16
+$$
+
+
+
+%\item Dan's diner has three dishwashers. Al washes 40\% of all dishes and breaks 1\% of the dishes that he washes. Becky and Chuck each wash 30\% of the dishes. Chuck breaks 3\% of the dishes he handles whereas Becky only breaks 1\% of the dishes she handles. If you are eating in the diner and hear a dish break, what is the probability that Chuck is on the job?
+%
+%    \xyz{$P(C\given D) = 0.03(0.3)/(0.03*0.3+0.01*0.3+0.01*0.4)=9/16$. }
+%
+
+
+\end{document} 

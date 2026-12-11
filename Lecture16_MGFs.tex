@@ -1,0 +1,272 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+\usetikzlibrary{arrows.meta, positioning, shapes.multipart}
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Notes on Objective 7.2: Moment generating functions}}
+\end{center}
+
+
+\section*{Motivation and Definition of MGFs}
+
+\mn It's pretty obvious that an expected value alone does not uniquely determine a probability distribution. In other words, if two random variables $X$ and $Y$ have the same mean, $E(X) = E(Y)$, they don't necessarily have the same probability mass function.
+
+\mn For example, suppose $X$ has pmf $P(X=1) = P(X=-1) = 1/2$ and $Y$ has $P(Y=10) = P(Y=-10) = 1/2$. Both have expected value $0$, but clearly they behave very differently.
+
+\mn It's less obvious, but still true, that even knowing both the mean and the standard deviation doesn't uniquely determine a distribution (can you come up with an example?).
+
+\mn But what if we require more? What if we insist that $E(X^3) = E(Y^3)$? Or that $E(X^k) = E(Y^k)$ for all $k \ge 1$?
+
+\mn The quantities $m_k = E(X^k)$ are called the \emph{moments} of $X$. The more moments we know, the more we pin down the shape of the distribution and, in some cases, knowing \emph{all} of them uniquely determines it. This idea leads us naturally to the concept of a \textbf{moment generating function}.
+
+
+\mn The \textbf{moment generating function} (or MGF) of $X$ is defined as
+$$
+M(t) = M_X(t) = E(e^{tX}).
+$$
+The name ``moment generating function'' comes from the fact that it is a function that literally generates the moments of a random variable. To see why, note that ff we differentiate $M$ with respect to $t$, we get
+\[
+M'(t) = \frac{d}{dt} E(e^{tX}) = E(X e^{tX}),
+\]
+and differentiating again gives
+\[
+M''(t) = E(X^2 e^{tX}).
+\]
+More generally, the $n$th derivative of $M$ satisfies
+\[
+M^{(n)}(t) = E(X^n e^{tX}).
+\]
+Now, here's the key idea: if we plug in $t=0$, the exponential term $e^{0 \cdot X} = 1$, so the $n$th derivative evaluated at $0$ becomes
+\[
+M^{(n)}(0) = E(X^n),
+\]
+which is exactly the $n$th moment of $X$. Therefore, if you know the MGF (and it is differentiable near 0), you know all the moments of the random variable $X$.
+
+\mn The MGF\footnote{assuming it exists in an interval around $t=0$} has a very powerful property: it uniquely determines the distribution of a random variable. In other words, if you have two random variables $X$ and $Y$ such that
+\[
+M_X(t) = M_Y(t)
+\]
+for all $t$ in some interval around $0$, then $X$ and $Y$ must have the same distribution (pmf or pdf, cdf, etc). Intuitively, you can think of the moment generating function as a sort of ``fingerprint'' for a distribution\footnote{For just who have had Math 57, another way to look at it is that the MGF is essentially the Laplace transform of the probability mass function, and just as Laplace transforms are extremely useful in solving differential equations, MGFs are extremely useful in characterizing and working with probability distributions.}.
+
+
+\mn The idea of using generating functions or transformations to convert a difficult computational problem into a simpler one is common in mathematics. For moment generating functions, this idea is illustrated in the diagram below. While integrating directly to find moments can be cumbersome, differentiating the MGF is often much simpler -- like taking side streets to avoid a traffic jam. We'll explore several examples below.
+
+\vspace{14pt}
+
+\begin{tikzpicture}[
+  box/.style={draw, rectangle, minimum width=5.0cm, minimum height=1.2cm, align=center, rounded corners=4pt, font=\small},
+  smallbox/.style={draw, rectangle, minimum width=3.0cm, minimum height=0.8cm, align=center, rounded corners=3pt, font=\small},
+  arr/.style={-{Latex[length=3.5mm]}, line width=0.8pt},
+  lab/.style={font=\small, align=center}
+  ]
+
+% Nodes
+\node[box] (TL) { $f(y)$ };
+
+\node[box, right=5cm of TL] (TR) { $M(t)$ };
+
+\node[box, below=2.2cm of TR] (BR) { $M'(t)$ };
+
+\node[box, left=5cm of BR] (BL) { $E(Y)$ };
+
+% Arrows and labels
+\draw[arr] (TL.east) -- node[lab, above] {Transform pdf} (TR.west);
+
+\draw[arr] (TR.south) -- node[lab, right] {Differentiate} (BR.north);
+
+\draw[arr] (BR.west) -- node[lab, above] {Plug in 0} (BL.east);
+
+\draw[arr] (TL.south) -- node[lab, left] {Integrate} (BL.north);
+
+% small horizontal connections for top center and bottom center labels to look centered
+% (already connected via the arrow path)
+
+% optional faint guideline box (commented out)
+% \draw[gray, dashed] ($(TL.north west)+(-0.2,0.2)$) rectangle ($(BR.south east)+(0.2,-0.2)$);
+
+\end{tikzpicture}
+
+\section*{Computing Moment Generating Functions}
+
+\mn  Before we demonstrate how to generate moments with MGFs and help them live up to their namesake, let's look at two examples of how to compute them. First, suppose that $X$ is a discrete random variable with $P(X=-1)=P(X=1)=P(X=0)=1/3$. Then as mentioned in the last section, for any function $g(X)$ we can compute
+$$
+E[g(X)] = \sum_{x=-1}^1 g(x) P(X=x).
+$$
+In particular,
+\beqax
+M(t) = E[e^{tX}] &=& \sum_{x=-1}^1 e^{tx} P(X=x)\\
+ &=&e^{(-1)t}\left(\frac{1}{3}\right)+e^{(0)t}\left(\frac{1}{3}\right)+e^{(1)t}\left(\frac{1}{3}\right) \\
+&=& \frac{1}{3}(1+e^t+e^{-t}).
+\eeqax
+
+\mn For a continuous random variable with pdf $f$, the MGF is
+\[
+M(t) = E[e^{tX}] = \int e^{t x} f(x)\, dx.
+\]
+Let's see what this looks like for an exponential random variable with parameter $\lambda$ in which case the pdf is
+\[
+f(x) = \lambda e^{-\lambda x}, \quad x \ge 0.
+\]
+Plugging this into the definition of the MGF, we get
+\[
+M(t) = \int_0^\infty e^{t x} \cdot \lambda e^{-\lambda x} \, dx = \lambda \int_0^\infty e^{(t-\lambda)x} \, dx.
+\]
+Notice that this integral only makes sense if \(t < \lambda\), otherwise it would blow up. Assuming \(t < \lambda\), we can compute the integral:
+\[
+\int_0^\infty e^{(t-\lambda)x} \, dx = \frac{1}{\lambda - t}.
+\]
+Finally, multiplying by \(\lambda\) gives us the moment generating function:
+\[
+M(t) = \frac{\lambda}{\lambda - t}, \quad t < \lambda.
+\]
+
+
+
+\section*{Using the MGF to find moments}
+
+
+\mn Once you have a formula for the MGF, computing moments is as easy as knowing your derivatives and plugging in 0. For the discrete example in the previous section where
+$$
+M(t) = \frac{1}{3}(1+e^t+e^{-t})
+$$
+we have
+\beqax
+M'(t) = \frac{1}{3}(e^t-e^{-t}) &\Rightarrow& E(X) = M'(0) = 0 \\
+M^{''}(t) = \frac{1}{3}(e^t+e^{-t}) &\Rightarrow& E(X^2) = M^{''}(0) = 2/3.
+\eeqax
+If you want the variance,
+$$
+\var{X} = E(X^2) - [E(X)]^2 = 2/3 - 0^2 = 2/3.
+$$
+
+
+\mn For exponential random variables where $M(t) = \frac{\lambda}{\lambda - t}$, it is fairly easy to see that a pattern emerges when you start taking derivatives. For the first derivative,
+$$
+M'(t) = \lambda/(\lambda-t)^2
+$$
+For the second,
+$$
+M''(t) = 2\lambda/(\lambda-t)^3
+$$
+For the third,
+$$
+M'''(t) = 3!\lambda/(\lambda-t)^4
+$$
+and in general,
+$$
+M^{(n)}(t) = n!\lambda/(\lambda-t)^{n+1}.
+$$
+This tells us that the $n$th moment is
+$$
+M^{(n)}(0) = n!/\lambda^n.
+$$
+When $n=1,2$, this corresponds with our previous expressions for the mean and variance, but we got there much quicker than doing IBP!
+
+
+\section*{Using the pmf/pdf trick to compute MGFs}
+
+\mn We have seen examples in the past of situations where we computed a hard sum or integral by relating it back to the pmf or pdf of a known distribution and using the fact that the total sum or integral must be 1. We can use that same idea to compute the MGF as well. One of my favorite examples, is for the standard normal distribution where we get to use an algebra 2 throwback: complete the square. To begin,
+$$
+M(t) = \int_{-\infty}^\infty \frac{1}{\sqrt{2\pi}} e^{tz} e^{-z^2/2} \, dz.
+$$
+Now let's combine the exponent and complete the square to obtain
+$$
+M(t) =  \int_{-\infty}^\infty  \frac{1}{\sqrt{2\pi}} e^{-(z^2-2tz+t^2-t^2)/2} \, dz = e^{t^2/2}  \int_{-\infty}^\infty \frac{1}{\sqrt{2\pi}} e^{-(z-t)^2/2} \, dz
+$$
+The integrand is the pdf of a normal random variable with $\mu = t$, $\sigma = 1$ so the integral is 1. Therefore,
+$$
+M(t) = e^{t^2/2}.
+$$
+W.
+
+\section*{Additional Examples: Big Three Discrete}
+
+\mn In class, I'll ask you to explore the following additional examples. Notice that very little is given in the form of explanations so you'll have to fill in the details. Also after you have justified the calculations, use the MGF to compute the expected value and variance of the random variable.   
+
+\subsection*{Binomial\; \(X\sim\mathrm{Bin}(n,p)\)}
+\[
+M_X(t)
+= \sum_{k=0}^{n}\binom{n}{k}(p e^{t})^{k}(1-p)^{\,n-k}
+= \big(p e^{t} + (1-p)\big)^{n}.
+\]
+Note: You can use the fact that $(a+b)^n = \sum_{k=0}^n \binom{n}{k}a^{k}b^{n-k}$ for any real numbers $a,b$, which is the Binomial Theorem.
+
+\subsection*{Geometric \; \(X\sim\mathrm{Geom}(p)\)}
+\[
+M_X(t)
+= p e^{t}\sum_{k=0}^{\infty}\big((1-p)e^{t}\big)^{k}
+= \frac{p e^{t}}{1-(1-p)e^{t}},
+\]
+Note: The sum is only convergent for \(t< -\ln(1-p)\) when \(p\in(0,1)\)).
+
+\subsection*{Poisson\; \(X\sim\mathrm{Pois}(\lambda)\)}
+\[
+M_X(t)
+= e^{-\lambda}\sum_{k=0}^{\infty}\frac{(\lambda e^{t})^{k}}{k!}
+= \exp\big(\lambda(e^{t}-1)\big).
+\]
+
+
+
+
+
+\end{document} 

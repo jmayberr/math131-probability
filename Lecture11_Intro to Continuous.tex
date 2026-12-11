@@ -1,0 +1,263 @@
+\documentclass[12pt]{article}
+\usepackage{latexsym,amssymb,amsfonts,amsmath,amsthm,graphicx,color,enumerate,sectsty,url,hyperref,verbatim}
+\usepackage[latin1]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\sectionfont{\large}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.5in}
+\setlength{\topmargin}{-0.75in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+
+\def\beq{ \begin{equation} }
+\def\eeq{ \end{equation} }
+\def\beqx{ \begin{equation*} }
+\def\eeqx{ \end{equation*} }
+\def\beqa{\begin{eqnarray}}
+\def\eeqa{\end{eqnarray}}
+\def\beqax{\begin{eqnarray*}}
+\def\eeqax{\end{eqnarray*}}
+\def\mn{\medskip\noindent}
+\def\eopt{\hfill$\square$}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\n}{\noindent}
+%\newcommand{\xyz}[1]{{\color{blue} #1}}
+\newcommand{\xyz}[1]{\iffalse #1 \fi}
+\newcommand{\ve}[1]{\mathbf{#1}}
+\newcommand{\mb}[1]{\mathbb{#1}}
+\newcommand{\vs}[1]{\vspace{#1 in}}
+\newcommand{\ms}{\medskip}
+\newcommand{\bs}{\bigskip}
+\newcommand{\de}[1]{\frac{d#1}{dt}}
+\newcommand{\desec}[1]{\frac{d#1^2}{dt^2}}
+\newcommand{\cv}[2]{\left(\begin{array}{r} #1\\ #2 \end{array}\right)}
+\newcommand{\lt}[1]{\mathcal{L}\{#1\}(s)}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\var}[1]{\text{Var}(#1)}
+\newcommand{\given}{\: \vert \:}
+
+
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}
+\newtheorem{exercise}{Exercise}
+
+\pagestyle{empty}
+\tikzstyle{level 1}=[level distance=3.5cm, sibling distance=3.5cm]
+\tikzstyle{level 2}=[level distance=3.5cm, sibling distance=2cm]
+
+% Define styles for bags and leafs
+\tikzstyle{bag} = [text width=4em, text centered]
+\tikzstyle{end} = [circle, minimum width=3pt,fill, inner sep=0pt]
+
+
+
+\begin{document}
+
+
+ \begin{center}
+ {\Large {\bf Math 131 - Continuous Random Variables}}
+\end{center}
+
+\mn These notes supplement Sections 3.1 and 3.2.1 of the textbook. There is a lot in these sections so we are actually splitting it over two supplements though so buckle up!
+
+\section*{Introduction to Continuous Random Variables}
+
+\mn Suppose that you want to generate a random real number between 0 and 1. Most software has a built in function to accomplish this task. In Matlab, its rand (In Python, numpy also has rand). Running it once gives a result like this
+\begin{verbatim}
+  > np.random.rand(1)
+ array([0.79879121])
+\end{verbatim}
+If we let $X$ be the outcome of one such call, then $X$ is a random variable, but it is different from the random variables we have discussed thus far because its set of possible values is not just infinite, but uncountably infinite meaning there is no way to list the possible values in any meaningful order\footnote{For more on this concept, take Math 101/Math 155}. We call random variables whose set of possible values contains an interval of real numbers \emph{continuous random variables} (as opposed to discrete random variables which we have been discussing thus far).
+
+\mn Continuous random variables are fundamentally different from discrete random variables because there is no probability mass function. In fact, if $X$ is continuous $P(X=x)=0$ for any value of $x$. For example, if you generate one million random numbers between 0 and 1 and count how often $1/2$ occurred, that answer will always be 0 (note: the double star is power in python):
+\begin{verbatim}
+> x=np.random.rand(10**6)
+> sum(x==0.5)
+0
+\end{verbatim}
+Nevertheless, each run had to result in SOME number between 0 and 1 so if we pick any interval of values, say from $[0.49,0.51]$, we will get a fraction in there:
+\begin{verbatim}
+> sum((x <= 0.51) & (x >= 0.49)) / 10**6
+0.019783
+\end{verbatim}
+In fact, notice that the answer was close to the length of the interval (0.02). This is the paradox of continuous random variables: the probability of getting any specific value is 0, but the probability of getting some value is 1!
+\begin{verbatim}
+> sum((x <= 1) & (x >= 0)) / 10**6
+1.0
+\end{verbatim}
+
+\mn If all we care about are uniformly distributed random variables over some area $A$, then we can calculate probabilities easily enough by adapting our whole favorable/total outcomes approach. In particular, if $B \subset A$, then
+$$
+P(B) = |B|/|A|
+$$
+where here, $|A|, |B|$ could mean the length, area, or volume of these regions depending on the dimensions of our problem. For example, if we want to know the probability that a number (0,1)-randomly generated number ends up being between 0.2 and 0.8, this is just $0.6$ (length of the interval [0.2,0.8]) divided by 1 (total length of interval drawn from). Similarly, if we draw a random number between 1 and 3 and ask for the probability that it is less than 1.5, this would be 0.5/2 = 0.25.
+
+\mn Life gets more interesting for non-uniform distributions where certain outcomes are weighted more heavily than others. For example, you were selecting a point uniformly at random from the right triangle with vertices (0,0), (1,0) and (0,1) and let $X$ be the $x$-coordinate of the resulting point. What is $P(X \leq 1/2)$? The graph below shows the results of running this experiment 10,000 and calculating the proportion of points in the desired region. The answer is definitely not 0.5, even though 1/2 is in the middle of the possible $x$-values [0,1].
+
+\begin{center}
+  \includegraphics[width=5in]{triangle.jpg}
+\end{center}
+
+
+\mn Instead, we can compute the area under the triangle from $x=0$ to $1/2$ by integrating the formula for the hypotenuse of the triangle and then dividing by the total area of the triangle:
+$$
+P(X \leq 1/2)=\frac{\int_0^{1/2} (1-t)\; dt }{1/2}
+$$
+or written another way:
+$$
+P(X \leq 1/2) = \int_0^{1/2} 2(1-t)\;dt = \frac{3}{4}
+$$
+This is the area shown below:
+
+\begin{center}
+  \includegraphics[width=5in]{triangle2.jpg}
+\end{center}
+
+
+\mn Note that we could calculate $P(X \leq x)$ for any $0 \leq x \leq 1$ by the same integral formula
+$$
+F(x) = P(X \leq x) = \int_0^{x} 2(1-t)\;dt
+$$
+This function is called the \textbf{cumulative distribution function} (cdf) of the random variable $X$ because it tells us the cumulated probabilities up to the point $x$. We used similar ideas for discrete random variables to compute the answer to questions like ``what is the probability that the value of $X$ is at most $x$?'' The answer is given by the cdf
+$$
+P(X \leq x) = \sum_{t \leq x} P(X=t)
+$$
+where we sum the pmf over all possible values up to $x$. In contrast, for our continuous example, we integrate the function $f(t)=2(1-t)$ up to $x$. This comparison gives the key substitution for switching from discrete to continuous random variables: the substitution of the pmf for a new function called the probability density function and the substitution of a sum with an integral.
+
+\begin{definition}
+  The \textbf{cumulative distribution function} (cdf) of a random variable $X$ is the function
+  \[
+  F(x) = P(X \le x)
+  \]
+  If there exists a continuous, non-negative function $f(t)$ such that
+  $$
+  F(x) = \int_{-\infty}^x f(t) \, dt
+  $$
+  then $X$ is called a \textbf{continuous random variable} and $f$ is its \textbf{probability density function} (pdf).
+
+\end{definition}
+
+\mn To find the probability of a continuous random variable $X$ being in some interval $(a,b]$, we integrate the pdf over that interval:
+\[
+    P(a < X \leq b) = F(b) - F(a) = \int_a^b f(t) \, dt
+\]
+This includes the cases where $a = -\infty$ or $b = \infty$. Also, it doesn't matter if we are looking at $[a,b]$ or $(a,b]$ of $[a,b)$ with continuous random variables because
+\[
+    \int_x^x f(t) dt = 0
+\]
+for any real number $x$! This fact is encoded in the following noteworthy quote from the book
+\begin{quote}
+It is useful to think of $f(x)$ as $P(X=x)$ even though the last event has probability 0
+\end{quote}
+There are really two parts to this statement. The second part says that $P(X = x)$ has probability 0 which is what we argued above.  The first part says ``it is useful to think of $f(x)$ as $P(X=x)$'' which is also an important insight. To see why this is valid, note that for small $\Delta x$:
+$$
+P(x \le X < x + \Delta x) = \int_{x}^{x+\Delta x} f(y) \; dy \approx f(x) \Delta x.
+$$
+See the figure below for an illustration of this approximation. This means that $f(x) \Delta x$ tells us how likely we are to be near $x$. Another way of saying this is that $f(x)$ tells us how ``dense'' the probability is around any particular point. More formally,
+$$
+P(x \leq X < x + \Delta x)/\Delta x \to f(x)
+$$
+as $\Delta x \to 0$. So even though $f(x)$ doesn't represent the probability directly, it helps us get a sense of how probabilities are changing near $x$.
+
+\begin{center}
+  \includegraphics[width=6in]{triangle3.jpg}
+\end{center}
+
+\mn A few other facts to remember about pdfs:
+\begin{itemize}
+  \item They must be non-negative; otherwise, we could get negative probabilities and that would violate our axiom $P(A) \geq 0$.
+  \item In the example above,
+  $$
+  \int_0^1 2(1-t) \, dt = 1
+  $$
+  which must happen for any pdf when you integrate over its possible values or we violate $P(\Omega) = 1$. This fact is useful if we know the approximate shape of the distribution we are going for, but not the values (See Exercise 1 below).
+  \item Note also that from the Fundamental Theorem of Calculus,
+    $$
+    F'(x) = \frac{d}{dx} \int_{-\infty}^x f(t) \; dt = f(x)
+    $$
+    and therefore, the pdf of a random variable $X$ is the derivative of its cdf.
+  \item In many examples, we will define pdfs on some subset of real numbers for example $x \geq 0$ or $ 0 \leq x \leq 1$. In such situations, it will be assumed that the pdf is 0 outside the specified range (called the \textbf{support} of $X$). When we compute quantities like the cdf or probabilities, we do not need to integrate from $\-\infty$ in such examples, but can instead start at the lower bound of the support.
+\end{itemize}
+
+\mn To illustrate these points, lets return to our motivational example where $X$ gives the $x$-coordinate of a point in the triangle with vertices (0,0), (0,1), and (1,0). In that case, the pdf of $X$ was $f(t) = 2(1-t)$ for $0 \leq t \leq 1$ and the cdf is
+$$
+F(x) = \int_0^{x} 2(1-t)\;dt = 2x - x^2, \, 0 \leq x \leq 1.
+$$
+To find $P(0\leq X \leq 1/2)$ we could either do
+$$
+P(0 \leq X \leq 1/2) = \int_{0}^{1/2} 2(1-x) \; dx = 3/4.
+$$
+or
+$$
+P(0 \leq X \leq 1/2) = F(1/2) - F(0) = 2(1/2)-(1/2)^2 - 0 = 3/4.
+$$
+
+\mn The best way to get comfortable with continuous distributions is to try some examples so get cooking.
+
+\clearpage
+
+\section*{Exercises}
+
+\begin{enumerate}[(1)]
+  \item Suppose that the proportion $X$ of voters who plan to vote for a specific candidate is a continuous random variable with a pdf centered at $0.5$ that trails off towards 0 and 1. Any function proportional to $x(1-x)$ (i.e. $f(x) = cx(1-x)$) will work.
+      \begin{enumerate}[(a)]
+            \item Find the constant $c$ which makes this a valid pdf.
+            \item Calculate a formula for the cdf of $X$ (that means calculate the integral $F(x) = \int_0^x f(t) \, dt$ where $f$ is the pdf).
+            \item What is the probability that more than 60\% of all voters will vote for the candidate?
+      \end{enumerate}
+  \item Suppose that the time $T$ until a light bulb goes out is a random variable with pdf $f(t) = e^{-t}$, $t \geq 0$.
+        \begin{enumerate}[(a)]
+            \item Verify this is a valid pdf.
+            \item Calculate a formula for the cdf of $X$ (that means calculate the integral $F(x) = \int_0^x f(t) \, dt$ where $f$ is the pdf).
+            \item What is the probability that bulb will last longer than one year?
+      \end{enumerate}
+  \item (Modified Exam P) Suppose that $X$ is a continuous random variable with density function
+        $$
+        f(x) = \begin{cases}
+          c |x| & -2 \leq x \leq 4 \\
+          0 & \text{ otherwise }.
+        \end{cases}
+        $$
+        \begin{enumerate}[(a)]
+            \item Find the value of $c$ which makes this a valid pdf.
+            \item Calculate a formula for the cdf of $X$ (that means calculate the integral $F(x) = \int_0^x f(t) \, dt$ where $f$ is the pdf. Be careful though because you'll get different formulas for $x >0$ and $x < 0$.).
+            \item What is $P(X> 0)$?
+      \end{enumerate}
+\end{enumerate}
+
+
+
+
+%\section*{Practice Problems}
+%
+%\begin{enumerate}[(1)]
+%\item (\emph{Exam P}) $X$ is a continuous random variable with density function
+%$$
+%f(x) = \begin{cases}
+%  |x|/10 & -2 \leq x \leq 4 \\
+%  0 & \text{ otherwise }.
+%\end{cases}
+%$$
+%What is $E(X)$?
+%\item (\emph{Exam P}) The amount $X$ of dental expenses reimbursed by an insurance company has a probability density function $ce^{-0.04x}$ for some positive constant $c$ and $x \geq 0$. Determine the median reimbursement. \textbf{Note}: The median is the number $m$ for which $P(X\leq m)= 1/2$.
+
+%\end{enumerate}
+
+
+
+
+
+
+
+
+
+
+
+\end{document} 
