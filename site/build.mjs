@@ -76,7 +76,13 @@ function page(title, prefix, content, currentPage, currentLesson) {
 `;
 }
 
-function renderHome() {
+function fencedCode(text, language = '') {
+  const longestTildes = Math.max(3, ...Array.from(text.matchAll(/~+/g), match => match[0].length));
+  const fence = '~'.repeat(longestTildes + 1);
+  return `${fence}${language}\n${text}\n${fence}`;
+}
+
+function renderHome(output) {
   const source = readFileSync('home_page.py', 'utf8');
   const cells = [];
   let position = 0;
@@ -84,7 +90,7 @@ function renderHome() {
   for (const match of markdownCells) {
     if (cells.length) {
       const code = source.slice(position, match.index).trim();
-      if (code) cells.push('~~~~python\n' + code + '\n~~~~');
+      if (code) cells.push({ code });
     }
     let markdown = (match[1] ?? match[2]).trim();
     if (!cells.length) {
@@ -93,19 +99,36 @@ function renderHome() {
       // Skip the Colab export metadata above the introduction.
       markdown = markdown.slice(heading);
     }
-    cells.push(markdown);
+    cells.push({ markdown });
     position = match.index + match[0].length;
   }
   if (!cells.length) throw new Error('No homepage text found in home_page.py.');
   const finalCode = source.slice(position).trim();
-  if (finalCode) cells.push('~~~~python\n' + finalCode + '\n~~~~');
+  if (finalCode) cells.push({ code: finalCode });
+
+  const codeCells = cells.filter(cell => cell.code).map(cell => cell.code);
+  const results = JSON.parse(runTool('python', ['-X', 'utf8', 'site/run-home.py', join(output, 'home-output')],
+    JSON.stringify(codeCells)));
+  let codeIndex = 0;
+  const markdown = cells.map(cell => {
+    if (cell.markdown !== undefined) return cell.markdown;
+    const outputs = results[codeIndex++];
+    const code = fencedCode(cell.code, 'python');
+    if (!outputs.length) return code;
+    const rendered = outputs.map(item => {
+      if (item.text !== undefined) return fencedCode(item.text);
+      const description = item.description.replace(/[\\\[\]*_$`<>]/g, '\\$&').replace(/\s+/g, ' ');
+      return `![${description}](home-output/${item.figure})`;
+    });
+    return [code, '::: {.python-output}', '**Output**', ...rendered, ':::'].join('\n\n');
+  });
   return runTool('pandoc', ['--from=markdown-raw_html', '--to=html5', '--mathml', '--no-highlight'],
-    cells.join('\n\n'));
+    markdown.join('\n\n'));
 }
 
 const output = '_site';
 const preview = process.argv.includes('--existing-pdfs');
-const homepage = renderHome();
+const homepage = renderHome(output);
 mkdirSync(output + '/lessons', { recursive: true });
 mkdirSync(output + '/notes', { recursive: true });
 const work = mkdtempSync(join(tmpdir(), 'math131-'));

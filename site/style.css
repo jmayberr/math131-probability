@@ -98,6 +98,10 @@ aside details + details { margin-top: .55rem; }
 .lecture-body th, .lecture-body td { border-bottom: 1px solid var(--line); padding: .3rem .65rem; }
 .lecture-body th { background: #edf3f8; }
 .lecture-body pre { overflow-x: auto; background: #edf3f8; border-radius: .4rem; padding: .8rem; }
+.python-output { margin: .8rem 0 1.5rem; padding: .2rem 1rem; border-left: .2rem solid #447495; }
+.python-output pre { white-space: pre-wrap; }
+.python-output figure { margin: 1rem 0; }
+.python-output figcaption { text-align: center; color: #425769; font-size: .9rem; }
 .lecture-body :is(.definition, .exercise, .example, .theorem, .remark, .proposition) {
   background: #f2f7fb;
   border-left: .2rem solid #447495;
