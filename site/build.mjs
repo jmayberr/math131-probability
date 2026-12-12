@@ -28,20 +28,27 @@ const escape = value => value.replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]);
 const lectureNumber = lesson => lesson.match(/^Lecture(\d+)/)[1];
+const courseTitle = 'Probability and Mathematical Statistics I';
 
-function navigation(currentLesson, prefix) {
+function moduleNavigation(prefix, currentLesson) {
   return modules.map(({ title, lessons }, index) => `
-    <details id="module-${index + 1}"${lessons.includes(currentLesson) ? ' open' : ''}>
-      <summary><span><small>Module ${index + 1}</small>${escape(title)}</span></summary>
-      <ul>${lessons.map(lesson => `
-        <li><a href="${prefix}lessons/${slug(lesson)}.html"${lesson === currentLesson ? ' aria-current="page"' : ''}>
-          <small>Lecture ${lectureNumber(lesson)}</small>${escape(titles[lesson])}
-        </a></li>`).join('')}
-      </ul>
+    <details name="course-module" class="module-menu">
+      <summary>Module ${index + 1}</summary>
+      <div class="module-menu-panel">
+        <a class="module-overview" href="${prefix}modules.html#module-${index + 1}">${escape(title)}</a>
+        ${lessonLinks(lessons, prefix, currentLesson)}
+      </div>
     </details>`).join('');
 }
 
-function page(title, prefix, content) {
+function lessonLinks(lessons, prefix, currentLesson) {
+  return `<ul>${lessons.map(lesson => `
+    <li><a href="${prefix}lessons/${slug(lesson)}.html"${lesson === currentLesson ? ' aria-current="page"' : ''}>
+      <small>Lecture ${lectureNumber(lesson)}</small>${escape(titles[lesson])}
+    </a></li>`).join('')}</ul>`;
+}
+
+function page(title, prefix, content, currentPage, currentLesson) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -49,19 +56,56 @@ function page(title, prefix, content) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escape(title)} | Math 131</title>
   <link rel="stylesheet" href="${prefix}style.css">
+  <script src="${prefix}navigation.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header><div class="bar"><a class="brand" href="${prefix}index.html">Math 131</a>
-    <a href="${prefix}index.html#modules">Modules</a></div></header>
+  <header class="course-header">
+    <div class="bar">
+      <a class="brand" href="${prefix}index.html">Math 131</a>
+      <nav class="primary-nav" aria-label="Course">
+        <a href="${prefix}index.html"${currentPage === 'home' ? ' aria-current="page"' : ''}>Home</a>
+        <a href="${prefix}modules.html"${currentPage === 'modules' ? ' aria-current="page"' : ''}>Modules</a>
+      </nav>
+    </div>
+    <nav class="module-bar" aria-label="Module and lesson menus">${moduleNavigation(prefix, currentLesson)}</nav>
+  </header>
   ${content}
 </body>
 </html>
 `;
 }
 
+function renderHome() {
+  const source = readFileSync('home_page.py', 'utf8');
+  const cells = [];
+  let position = 0;
+  const markdownCells = source.matchAll(/^(?:"""([\s\S]*?)"""|'''([\s\S]*?)''')(?=[ \t\r]*$)/gm);
+  for (const match of markdownCells) {
+    if (cells.length) {
+      const code = source.slice(position, match.index).trim();
+      if (code) cells.push('~~~~python\n' + code + '\n~~~~');
+    }
+    let markdown = (match[1] ?? match[2]).trim();
+    if (!cells.length) {
+      const heading = markdown.search(/^#{1,6}\s/m);
+      if (heading === -1) throw new Error('Start the homepage introduction in home_page.py with a Markdown heading.');
+      // Skip the Colab export metadata above the introduction.
+      markdown = markdown.slice(heading);
+    }
+    cells.push(markdown);
+    position = match.index + match[0].length;
+  }
+  if (!cells.length) throw new Error('No homepage text found in home_page.py.');
+  const finalCode = source.slice(position).trim();
+  if (finalCode) cells.push('~~~~python\n' + finalCode + '\n~~~~');
+  return runTool('pandoc', ['--from=markdown-raw_html', '--to=html5', '--mathml', '--no-highlight'],
+    cells.join('\n\n'));
+}
+
 const output = '_site';
 const preview = process.argv.includes('--existing-pdfs');
+const homepage = renderHome();
 mkdirSync(output + '/lessons', { recursive: true });
 mkdirSync(output + '/notes', { recursive: true });
 const work = mkdtempSync(join(tmpdir(), 'math131-'));
@@ -88,13 +132,25 @@ try {
 }
 
 copyFileSync('site/style.css', output + '/style.css');
-writeFileSync(output + '/index.html', page('Course modules', '', `
+copyFileSync('site/navigation.js', output + '/navigation.js');
+writeFileSync(output + '/index.html', page(courseTitle, '', `
   <main class="home" id="main">
-    <h1>Probability and Mathematical Statistics I </h1>
+    <h1>${escape(courseTitle)}</h1>
     <p class="intro">Math 131 lecture notes · University of the Pacific</p>
-    <h2 id="modules">Course modules</h2>
-    <nav class="modules" aria-label="Course modules">${navigation(null, '')}</nav>
-  </main>`));
+    <p><a class="browse-modules" href="modules.html">Browse course modules</a></p>
+    <article class="lecture-body" aria-label="Course introduction">${homepage}</article>
+  </main>`, 'home'));
+
+writeFileSync(output + '/modules.html', page('Course modules', '', `
+  <main class="home" id="main">
+    <h1>Course modules</h1>
+    <div class="modules" id="modules">${modules.map(({ title, lessons }, index) => `
+      <details id="module-${index + 1}">
+        <summary><span><small>Module ${index + 1}</small>${escape(title)}</span></summary>
+        ${lessonLinks(lessons, '')}
+      </details>`).join('')}
+    </div>
+  </main>`, 'modules'));
 
 for (const [index, lesson] of lessons.entries()) {
   const filename = slug(lesson);
@@ -107,7 +163,7 @@ for (const [index, lesson] of lessons.entries()) {
   writeFileSync(`${output}/lessons/${filename}.html`, page(title, '../', `
     <div class="layout">
       <main id="main">
-        <p class="context"><a href="../index.html#module-${moduleIndex + 1}">Module ${moduleIndex + 1}</a> / Lecture ${lectureNumber(lesson)}</p>
+        <p class="context"><a href="../modules.html#module-${moduleIndex + 1}">Module ${moduleIndex + 1}</a> / Lecture ${lectureNumber(lesson)}</p>
         <h1>${escape(title)}</h1>
         <div class="actions">
           <a href="${pdf}" download>Download PDF</a>
@@ -119,13 +175,10 @@ for (const [index, lesson] of lessons.entries()) {
           ${next ? `<a href="${slug(next)}.html"><small>Next lesson</small>${escape(titles[next])}</a>` : ''}
         </nav>
       </main>
-      <aside>
-        ${reading.sections.length ? `<nav class="contents" aria-label="On this page">
+      ${reading.sections.length ? `<aside><nav class="contents" aria-label="On this page">
           <h2>On this page</h2>
           <ul>${reading.sections.map(({ id, heading }) => `<li><a href="#${id}">${heading}</a></li>`).join('')}</ul>
-        </nav>` : ''}
-        <nav aria-label="Course modules"><h2>Modules</h2>${navigation(lesson, '../')}</nav>
-      </aside>
-    </div>`));
+        </nav></aside>` : ''}
+    </div>`, 'lesson', lesson));
 }
 console.log(`Built ${lessons.length} lesson pages in ${modules.length} modules.`);

@@ -4,6 +4,8 @@ The site groups the lecture notes into ten expandable modules. Each lesson has a
 
 ## Update the course
 
+- Edit `home_page.py` to update the homepage. Put prose in unindented triple-quoted Markdown blocks and Python examples between those blocks. Keep the first Markdown heading in the opening block. The site displays the Python examples as code and renders the equations from Markdown.
+- Edit `courseTitle` near the top of `site/build.mjs` to change the course title above the homepage reading.
 - Edit the original `Lecture*.tex` files in this folder. Keep referenced figures available in the repository at the paths used by LaTeX.
 - Move or reorder a lesson by cutting and pasting its entry in [modules.json](modules.json). Entries are the LaTeX filenames without `.tex`. Moving a lesson preserves its URL.
 - Change a lesson's display title in [lessons.json](lessons.json). To add a lesson, add its `.tex` file, title, and module entry.
