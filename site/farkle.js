@@ -11,12 +11,58 @@ const percentFormat = new Intl.NumberFormat('en-US', {
 });
 let simulation;
 
+function rollDie() {
+  return 1 + Math.floor(Math.random() * 6);
+}
+
+function scoreDice(dice) {
+  const counts = Array(6).fill(0);
+  for (const face of dice) counts[face - 1]++;
+  const groups = counts.filter(Boolean).sort((a, b) => a - b).join(',');
+  const specialScores = { '6': 3000, '3,3': 2500, '1,1,1,1,1,1': 1500, '2,2,2': 1500, '2,4': 1500 };
+  if (Object.hasOwn(specialScores, groups)) return specialScores[groups];
+
+  return counts.reduce((score, count, index) => {
+    const face = index + 1;
+    if (count === 5) return score + 2000;
+    if (count === 4) return score + 1000;
+    if (count === 3 && face > 1) return score + face * 100;
+    if (face === 1) return score + count * 100;
+    if (face === 5) return score + count * 50;
+    return score;
+  }, 0);
+}
+
+const pipPositions = [
+  [], [5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]
+];
+const diceSimulator = document.querySelector('#farkle-dice');
+const diceList = diceSimulator.querySelector('ol');
+const diceResult = diceSimulator.querySelector('[role="status"]');
+
+diceSimulator.querySelector('button').addEventListener('click', () => {
+  const roll = Array.from({ length: 6 }, rollDie);
+  const score = scoreDice(roll);
+  diceList.replaceChildren(...roll.map((face, index) => {
+    const die = document.createElement('li');
+    die.setAttribute('aria-label', `Die ${index + 1}: ${face}`);
+    for (const position of pipPositions[face]) {
+      const pip = document.createElement('span');
+      pip.style.gridArea = `${Math.ceil(position / 3)} / ${(position - 1) % 3 + 1}`;
+      pip.setAttribute('aria-hidden', 'true');
+      die.append(pip);
+    }
+    return die;
+  }));
+  diceResult.textContent = `Rolled ${roll.join(', ')}. Score: ${countFormat.format(score)} points${score === 0 ? ' (Farkle)' : ''}.`;
+});
+
 function simulate(rolls) {
   let farkles = 0;
   const samples = [];
   const stride = Math.ceil(rolls / 1000);
   for (let n = 1; n <= rolls; n++) {
-    const die = 1 + Math.floor(Math.random() * 6);
+    const die = rollDie();
     if (die !== 1 && die !== 5) farkles++;
     if (n === 1 || n === rolls || n % stride === 0) samples.push([n, farkles / n]);
   }

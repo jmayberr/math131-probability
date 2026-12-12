@@ -1,5 +1,21 @@
+<section class="farkle-simulator" id="farkle-dice" aria-labelledby="farkle-dice-heading">
+  <h2 id="farkle-dice-heading">Roll and score six dice</h2>
+  <p>Roll all six dice once and see the Farkle score for that roll.</p>
+  <button type="button">Roll six dice</button>
+  <ol class="farkle-dice" aria-label="Rolled dice"></ol>
+  <p class="farkle-result" role="status"></p>
+  <details class="farkle-rules">
+    <summary>Scoring rules for this example</summary>
+    <ul>
+      <li>Six of a kind scores 3,000. Two triplets score 2,500.</li>
+      <li>A straight, three pairs, or four of a kind plus a pair scores 1,500.</li>
+      <li>Other sets of four or five score 1,000 or 2,000, respectively. Three of a kind from twos through sixes scores 100 times the face value.</li>
+      <li>Remaining ones score 100 each and remaining fives score 50 each. A roll with no points is a Farkle.</li>
+    </ul>
+  </details>
+</section>
 <section class="farkle-simulator" id="farkle-interactive" aria-labelledby="farkle-heading">
-  <h2 id="farkle-heading">Try the Farkle simulation</h2>
+  <h2 id="farkle-heading">Explore the one-die Farkle rate</h2>
   <p>Roll one fair die repeatedly. A roll of 2, 3, 4, or 6 counts as a Farkle.</p>
   <form class="farkle-form">
     <div>

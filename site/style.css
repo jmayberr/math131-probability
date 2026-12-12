@@ -112,7 +112,7 @@ aside details + details { margin-top: .55rem; }
 .farkle-simulator > h2 { margin-top: 0; }
 .farkle-form { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
 .farkle-form label { display: block; font-weight: 650; }
-.farkle-form input, .farkle-form button {
+.farkle-form input, .farkle-simulator button {
   box-sizing: border-box;
   min-height: 2.6rem;
   padding: .35rem .65rem;
@@ -121,9 +121,27 @@ aside details + details { margin-top: .55rem; }
   font: inherit;
 }
 .farkle-form input { width: 9rem; background: white; }
-.farkle-form button { background: #214a6d; color: white; cursor: pointer; font-weight: 650; }
-.farkle-form button:hover { background: #17334c; }
-.farkle-form :focus-visible { outline: 3px solid #1579ab; outline-offset: 3px; }
+.farkle-simulator button { background: #214a6d; color: white; cursor: pointer; font-weight: 650; }
+.farkle-simulator button:hover { background: #17334c; }
+.farkle-simulator :focus-visible { outline: 3px solid #1579ab; outline-offset: 3px; }
+.farkle-dice { display: flex; flex-wrap: wrap; gap: .55rem; list-style: none; padding: 0; margin: 1rem 0 .5rem; }
+.farkle-dice:empty { display: none; }
+.lecture-body .farkle-result:empty { margin: 0; }
+.farkle-dice li {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  width: clamp(2.65rem, 10vw, 4rem);
+  aspect-ratio: 1;
+  padding: .4rem;
+  border: 1px solid #526f87;
+  border-radius: .55rem;
+  background: white;
+}
+.farkle-dice li span { width: 65%; aspect-ratio: 1; border-radius: 50%; background: #214a6d; }
+.farkle-rules { margin-top: .85rem; }
+.farkle-rules ul { padding-left: 2rem; list-style: disc; }
+.farkle-rules li { border: 0; margin-bottom: .3rem; }
 .farkle-simulator small { margin-top: .4rem; }
 .farkle-result { font-weight: 650; }
 .farkle-legend { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; margin: 0; padding: 0; list-style: none; font-size: .875rem; }
