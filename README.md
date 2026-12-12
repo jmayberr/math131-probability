@@ -1,6 +1,6 @@
 # Math 131 lecture site
 
-The site groups the probability lecture notes into ten expandable modules. Each lesson has a stable URL, an inline PDF, and links to open the PDF or download its LaTeX source.
+The site groups the lecture notes into ten expandable modules. Each lesson has a stable URL, an HTML reading view, and links to download the PDF or LaTeX source.
 
 ## Update the course
 
@@ -12,8 +12,8 @@ The initial list starts at Lecture 2 because no Lecture 1 source was present. It
 
 ## Preview and publish
 
-With Node.js and `pdflatex` (from TeX Live or MiKTeX) on your PATH, run `node site/build.mjs` from the course folder. Open `_site/index.html` to preview the navigation. A local HTTP server rooted at `_site` can also be used to test the embedded PDFs. To preview using the existing local PDFs, run `node site/build.mjs --existing-pdfs`.
+With Node.js, `pandoc`, `pdflatex` (from TeX Live or MiKTeX), and `dvisvgm` with PDF support on your PATH, run `node site/build.mjs` from the course folder. Open `_site/index.html` to preview the site. To reuse existing local PDFs while rebuilding the HTML, run `node site/build.mjs --existing-pdfs`. Editing the original LaTeX updates both formats on the next deployment.
 
 For first-time publication, put this project in its own GitHub repository, with the workflow, site files, selected LaTeX sources, and their figure files on the `main` branch. In **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source, then run **Publish Math 131 notes** from the Actions tab or push to `main`. See [GitHub’s Pages setup documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
-Every push to `main` recompiles the selected lectures and uploads the generated `_site` directory. If compilation fails, check the workflow log for the lecture and LaTeX error. The deployment job runs only after a successful build.
+Every push to `main` recompiles the PDFs, converts the notes to HTML with Pandoc and native MathML, and renders TikZ figures as SVG. The site is published only after a successful build. If the build fails, check the workflow log for the lecture and converter error.

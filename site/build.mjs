@@ -1,8 +1,8 @@
-import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { latexOptions, renderLecture, runTool } from './lecture-html.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const modules = JSON.parse(readFileSync('modules.json', 'utf8'));
@@ -64,32 +64,27 @@ const output = '_site';
 const preview = process.argv.includes('--existing-pdfs');
 mkdirSync(output + '/lessons', { recursive: true });
 mkdirSync(output + '/notes', { recursive: true });
-const work = preview ? null : mkdtempSync(join(tmpdir(), 'math131-'));
+const work = mkdtempSync(join(tmpdir(), 'math131-'));
+const readings = new Map();
 try {
   for (const lesson of lessons) {
     const filename = slug(lesson);
+    const sourcePath = lesson + '.tex';
     let pdfFile = lesson + '.pdf';
-    if (work) {
+    console.log('Building ' + sourcePath);
+    if (!preview) {
       const args = [
-        '-no-shell-escape', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error',
-        '-output-directory=' + work, '-jobname=' + filename, lesson + '.tex'
+        ...latexOptions, '-output-directory=' + work, '-jobname=' + filename, sourcePath
       ];
-      console.log('Compiling ' + lesson + '.tex');
-      for (let pass = 0; pass < 2; pass++) {
-        const result = spawnSync('pdflatex', args, { encoding: 'utf8' });
-        if (result.error) throw result.error;
-        if (result.status !== 0) {
-          console.error(result.stdout, result.stderr);
-          throw new Error('LaTeX compilation failed for ' + lesson);
-        }
-      }
+      for (let pass = 0; pass < 2; pass++) runTool('pdflatex', args);
       pdfFile = join(work, filename + '.pdf');
     }
     copyFileSync(pdfFile, `${output}/notes/${filename}.pdf`);
-    copyFileSync(lesson + '.tex', `${output}/notes/${filename}.tex`);
+    copyFileSync(sourcePath, `${output}/notes/${filename}.tex`);
+    readings.set(lesson, renderLecture(sourcePath, filename, work, output));
   }
 } finally {
-  if (work) rmSync(work, { recursive: true, force: true });
+  rmSync(work, { recursive: true, force: true });
 }
 
 copyFileSync('site/style.css', output + '/style.css');
@@ -108,24 +103,29 @@ for (const [index, lesson] of lessons.entries()) {
   const pdf = `../notes/${filename}.pdf`;
   const previous = lessons[index - 1];
   const next = lessons[index + 1];
+  const reading = readings.get(lesson);
   writeFileSync(`${output}/lessons/${filename}.html`, page(title, '../', `
     <div class="layout">
       <main id="main">
         <p class="context"><a href="../index.html#module-${moduleIndex + 1}">Module ${moduleIndex + 1}</a> / Lecture ${lectureNumber(lesson)}</p>
         <h1>${escape(title)}</h1>
         <div class="actions">
-          <a href="${pdf}">Open PDF</a>
-          <a href="../notes/${filename}.tex" download>Download LaTeX</a>
+          <a href="${pdf}" download>Download PDF</a>
+          <a href="../notes/${filename}.tex" download="${escape(lesson)}.tex">Download LaTeX</a>
         </div>
-        <object class="notes" data="${pdf}" type="application/pdf" aria-label="${escape(title)} lecture notes">
-          <p><a href="${pdf}">Read the lecture notes (PDF)</a></p>
-        </object>
+        <article class="lecture-body" aria-label="Lecture notes">${reading.html}</article>
         <nav class="adjacent" aria-label="Adjacent lessons">
           ${previous ? `<a href="${slug(previous)}.html"><small>Previous lesson</small>${escape(titles[previous])}</a>` : ''}
           ${next ? `<a href="${slug(next)}.html"><small>Next lesson</small>${escape(titles[next])}</a>` : ''}
         </nav>
       </main>
-      <aside><nav aria-label="Course modules"><h2>Modules</h2>${navigation(lesson, '../')}</nav></aside>
+      <aside>
+        ${reading.sections.length ? `<nav class="contents" aria-label="On this page">
+          <h2>On this page</h2>
+          <ul>${reading.sections.map(({ id, heading }) => `<li><a href="#${id}">${heading}</a></li>`).join('')}</ul>
+        </nav>` : ''}
+        <nav aria-label="Course modules"><h2>Modules</h2>${navigation(lesson, '../')}</nav>
+      </aside>
     </div>`));
 }
 console.log(`Built ${lessons.length} lesson pages in ${modules.length} modules.`);

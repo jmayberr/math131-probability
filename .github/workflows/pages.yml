@@ -21,10 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Install pdfLaTeX and lecture packages
+      - name: Install LaTeX and HTML conversion tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-pictures
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-pictures pandoc dvisvgm mupdf-tools
       - name: Compile lecture notes and build pages
         run: node site/build.mjs
       - uses: actions/upload-pages-artifact@v4
