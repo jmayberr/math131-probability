@@ -49,86 +49,13 @@ plt.axhline(y=2/3,color="black",linestyle='--')
 plt.xlabel('Sample Size')
 plt.ylabel('Proportion of Farkles')
 
-"""And there we have it: probability is the limit of relative frequencies, and we can all go home, right? Well, not quite. First, notice that we used two different definitions of probability. Initially, we counted outcomes to derive the probability of 4/6, and then we ran a simulation. The fact that both methods yielded the same result is intriguing and warrants further exploration.
+"""
+And there we have it: probability is the limit of relative frequencies, and we can all go home, right? Well, not quite. First, notice that we used two different definitions of probability. Initially, we counted outcomes to derive the probability of 4/6, and then we ran a simulation. The fact that both methods yielded the same result is intriguing and warrants further exploration.
 
 Second, both definitions have limitations. The frequency-based definition is problematic because we can’t always run a large number of simulations to accurately determine the probability of an event, nor can we always guarantee that we have reached a true limit (although as the number of trials increases, the likelihood of not being accurate decreases). The counting method has its own issues because not all outcomes are always equally likely.
 
 Therefore, in our next class, we’ll revisit probability and define it in a more rigorous mathematical sense. In the meantime, your homework includes a few questions to ponder and stimulate your thinking.
 
-## Farkle Simulation
-
-In case you are interested, here is a way to simulate die rolls and compute the Farkle score of the result (note: you can cut the plot_dice function without loss of functionalty; I just wanted to be cute and display the rolls).
+::: {#farkle-interactive}
+:::
 """
-
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
-import random
-
-# Function to roll n dice - 6 is the default
-def roll_dice(n=6):
-    return [random.randint(1, 6) for _ in range(n)]
-
-# Function to plot dice
-def plot_dice(rolls):
-    dot_positions = {
-        1: [(0.5, 0.5)],
-        2: [(0.375, 0.375), (0.625, 0.625)],
-        3: [(0.375, 0.375), (0.5, 0.5), (0.625, 0.625)],
-        4: [(0.375, 0.375), (0.375, 0.625), (0.625, 0.375), (0.625, 0.625)],
-        5: [(0.375, 0.375), (0.375, 0.625), (0.625, 0.375), (0.625, 0.625), (0.5, 0.5)],
-        6: [(0.375, 0.375), (0.375, 0.5), (0.375, 0.625), (0.625, 0.375), (0.625, 0.5), (0.625, 0.625)],
-    }
-
-    fig, axs = plt.subplots(1, len(dice_rolls), figsize=(12, 2))
-    for i, result in enumerate(rolls):
-        axs[i].add_patch(patches.Rectangle((0.25, 0.25), 0.5, 0.5, linewidth=1, edgecolor='black', facecolor='none'))
-        for (x, y) in dot_positions[result]:
-            axs[i].plot(x, y, 'o', color='red', markersize=8)
-        axs[i].set_aspect('equal')
-        axs[i].set_title(f'Die {i+1}')
-        axs[i].set_xlim(0, 1)
-        axs[i].set_ylim(0, 1)
-        axs[i].axis('off')
-
-    plt.show()
-
-# Function to calculate Farkle Score
-def calculate_score(dice):
-    counts = [0] * 7  # dice face counts from 1 to 6
-    for die in dice:
-        counts[die] += 1
-
-    score = 0
-
-    # Check for special combinations using all six dice
-    if 6 in counts:
-        return 3000 #Six of a kind
-    if counts.count(3) == 2:
-        return 2500 # Two triplets
-    if all(count == 1 for count in counts[1:7]) or (counts.count(2) == 3) or (4 in counts and 2 in counts):
-        return 1500  # Straight or three pairs or full house
-
-    # Check for three, four, or five of a kind
-    for i in range(1, 7):
-        if counts[i] == 3 and i > 1:
-            score += i * 100   # Three of any other number are worth 100 times the number except 1
-            counts[i] = 0
-        if counts[i] == 4:
-            score += 1000  # Four of a kind is worth 1000 points
-            counts[i] = 0
-        if counts[i] == 5:
-            score += 2000  # Five of a kind is worth 2000 points
-            counts[i] = 0
-
-    # Single 1s and 5s
-    score += counts[1] * 100
-    score += counts[5] * 50
-
-    print(f"The score of the die roll is: {score}")
-
-
-# Roll the dice, display results, and calculate score
-dice_rolls = roll_dice(6) #Enter number of dice as input
-plot_dice(dice_rolls)
-calculate_score(dice_rolls)
-

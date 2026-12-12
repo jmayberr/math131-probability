@@ -1,0 +1,22 @@
+<section class="farkle-simulator" id="farkle-interactive" aria-labelledby="farkle-heading">
+  <h2 id="farkle-heading">Try the Farkle simulation</h2>
+  <p>Roll one fair die repeatedly. A roll of 2, 3, 4, or 6 counts as a Farkle.</p>
+  <form class="farkle-form">
+    <div>
+      <label for="farkle-rolls">Number of rolls</label>
+      <input id="farkle-rolls" type="number" min="1" max="100000" step="1" value="1000" required
+        aria-describedby="farkle-roll-range">
+    </div>
+    <button type="submit">Run simulation</button>
+  </form>
+  <small id="farkle-roll-range">Choose a whole number from 1 to 100,000.</small>
+  <p class="farkle-result" role="status"></p>
+  <ul class="farkle-legend" aria-label="Chart legend">
+    <li class="observed">Running proportion</li>
+    <li class="expected">Expected proportion (2/3)</li>
+  </ul>
+  <canvas class="farkle-chart" role="img" aria-label="Running proportion of Farkles by number of die rolls">
+    The chart compares the running proportion of Farkles with 2/3. The final result is listed above.
+  </canvas>
+  <script src="farkle.js" defer></script>
+</section>

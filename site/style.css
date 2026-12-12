@@ -102,6 +102,34 @@ aside details + details { margin-top: .55rem; }
 .python-output pre { white-space: pre-wrap; }
 .python-output figure { margin: 1rem 0; }
 .python-output figcaption { text-align: center; color: #425769; font-size: .9rem; }
+.farkle-simulator {
+  margin-top: 2rem;
+  padding: clamp(.85rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: #f2f7fb;
+}
+.farkle-simulator > h2 { margin-top: 0; }
+.farkle-form { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+.farkle-form label { display: block; font-weight: 650; }
+.farkle-form input, .farkle-form button {
+  box-sizing: border-box;
+  min-height: 2.6rem;
+  padding: .35rem .65rem;
+  border: 1px solid #526f87;
+  border-radius: .35rem;
+  font: inherit;
+}
+.farkle-form input { width: 9rem; background: white; }
+.farkle-form button { background: #214a6d; color: white; cursor: pointer; font-weight: 650; }
+.farkle-form button:hover { background: #17334c; }
+.farkle-form :focus-visible { outline: 3px solid #1579ab; outline-offset: 3px; }
+.farkle-simulator small { margin-top: .4rem; }
+.farkle-result { font-weight: 650; }
+.farkle-legend { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; margin: 0; padding: 0; list-style: none; font-size: .875rem; }
+.farkle-legend li::before { display: inline-block; width: 1.25rem; margin-right: .4rem; border-top: 2px solid #214a6d; vertical-align: middle; content: ''; }
+.farkle-legend .expected::before { border-top: 2px dashed #9b4a13; }
+.farkle-chart { display: block; width: 100%; height: clamp(14rem, 35vw, 22rem); }
 .lecture-body :is(.definition, .exercise, .example, .theorem, .remark, .proposition) {
   background: #f2f7fb;
   border-left: .2rem solid #447495;

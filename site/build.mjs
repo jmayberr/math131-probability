@@ -122,8 +122,9 @@ function renderHome(output) {
     });
     return [code, '::: {.python-output}', '**Output**', ...rendered, ':::'].join('\n\n');
   });
-  return runTool('pandoc', ['--from=markdown-raw_html', '--to=html5', '--mathml', '--no-highlight'],
+  const html = runTool('pandoc', ['--from=markdown-raw_html', '--to=html5', '--mathml', '--no-highlight'],
     markdown.join('\n\n'));
+  return html.replace(/<div id="farkle-interactive">\s*<\/div>/, () => readFileSync('site/farkle.html', 'utf8'));
 }
 
 const output = '_site';
@@ -156,6 +157,7 @@ try {
 
 copyFileSync('site/style.css', output + '/style.css');
 copyFileSync('site/navigation.js', output + '/navigation.js');
+copyFileSync('site/farkle.js', output + '/farkle.js');
 writeFileSync(output + '/index.html', page(courseTitle, '', `
   <main class="home" id="main">
     <h1>${escape(courseTitle)}</h1>
