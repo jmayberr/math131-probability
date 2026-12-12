@@ -102,7 +102,7 @@ function renderHome(output) {
   let codeIndex = 0;
   const markdown = cells.map(cell => {
     if (cell.type === 'markdown') {
-      return cell.source.replace(/^<!-- farkle-interactive -->\s*$/gm, '::: {#farkle-interactive}\n:::\n');
+      return cell.source.replace(/^<!-- (farkle-(?:rate|dice)) -->\s*$/gm, '::: {#$1}\n:::\n');
     }
     const outputs = results[codeIndex++];
     const code = fencedCode(cell.source, 'python');
@@ -116,7 +116,8 @@ function renderHome(output) {
   });
   const html = runTool('pandoc', ['--from=markdown-raw_html', '--to=html5', '--mathml', '--no-highlight'],
     markdown.join('\n\n'));
-  return html.replace(/<div id="farkle-interactive">\s*<\/div>/, () => readFileSync('site/farkle.html', 'utf8'));
+  return html.replace(/<div id="(farkle-(?:rate|dice))">\s*<\/div>/g,
+    (_, widget) => readFileSync(`site/${widget}.html`, 'utf8'));
 }
 
 const output = '_site';
@@ -156,6 +157,7 @@ writeFileSync(output + '/index.html', page(courseTitle, '', `
     <p class="intro">Math 131 lecture notes · University of the Pacific</p>
     <p><a class="browse-modules" href="modules.html">Browse course modules</a></p>
     <article class="lecture-body" aria-label="Course introduction">${homepage}</article>
+    <script src="farkle.js" defer></script>
   </main>`, 'home'));
 
 writeFileSync(output + '/modules.html', page('Course modules', '', `
