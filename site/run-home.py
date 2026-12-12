@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 
 def run_cells(cells, output_dir):
     output_dir.mkdir(parents=True, exist_ok=True)
-    scope = {"__name__": "__main__", "__file__": "home_page.py"}
+    scope = {"__name__": "__main__", "__file__": "home_page.ipynb"}
     results = []
     for cell_index, code in enumerate(cells, start=1):
         outputs = []
@@ -48,7 +48,7 @@ def run_cells(cells, output_dir):
         # Capture explicit show() calls and figures left open at the end of a cell.
         plt.show = capture_figures
         with redirect_stdout(console):
-            exec(compile(code, f"home_page.py (code block {cell_index})", "exec"), scope)
+            exec(compile(code, f"home_page.ipynb (code cell {cell_index})", "exec"), scope)
         capture_figures()
         results.append(outputs)
     return results

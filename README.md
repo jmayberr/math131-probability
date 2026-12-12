@@ -4,8 +4,9 @@ The site groups the lecture notes into ten expandable modules. Each lesson has a
 
 ## Update the course
 
-- Edit `home_page.py` to update the homepage. Put prose in unindented triple-quoted Markdown blocks and Python examples between those blocks. Keep the first Markdown heading in the opening block. Each build runs the Python blocks in order and shows their printed output and Matplotlib figures beneath the code. The examples use random draws, so their results can vary between builds.
-- Keep the empty `::: {#farkle-interactive}` block in the homepage prose where you want the interactive simulator to appear.
+- Open `home_page.ipynb` in JupyterLab to edit the homepage. Use Markdown cells for writing and ordinary Python code cells for examples. Use **Run → Run All Cells** to see the output and plot, then save the notebook, commit it, and push to `main`.
+- The site rebuilds the printed output and Matplotlib figures from the code cells on every push. The examples use random draws, so results can vary between the site and a local notebook run.
+- Keep the `<!-- farkle-interactive -->` line in a Markdown cell where you want the two browser simulators to appear on the site.
 - Edit `courseTitle` near the top of `site/build.mjs` to change the course title above the homepage reading.
 - Edit the original `Lecture*.tex` files in this folder. Keep referenced figures available in the repository at the paths used by LaTeX.
 - Move or reorder a lesson by cutting and pasting its entry in [modules.json](modules.json). Entries are the LaTeX filenames without `.tex`. Moving a lesson preserves its URL.

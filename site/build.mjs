@@ -83,37 +83,28 @@ function fencedCode(text, language = '') {
 }
 
 function renderHome(output) {
-  const source = readFileSync('home_page.py', 'utf8');
-  const cells = [];
-  let position = 0;
-  const markdownCells = source.matchAll(/^(?:"""([\s\S]*?)"""|'''([\s\S]*?)''')(?=[ \t\r]*$)/gm);
-  for (const match of markdownCells) {
-    if (cells.length) {
-      const code = source.slice(position, match.index).trim();
-      if (code) cells.push({ code });
-    }
-    let markdown = (match[1] ?? match[2]).trim();
-    if (!cells.length) {
-      const heading = markdown.search(/^#{1,6}\s/m);
-      if (heading === -1) throw new Error('Start the homepage introduction in home_page.py with a Markdown heading.');
-      // Skip the Colab export metadata above the introduction.
-      markdown = markdown.slice(heading);
-    }
-    cells.push({ markdown });
-    position = match.index + match[0].length;
+  const notebook = JSON.parse(readFileSync('home_page.ipynb', 'utf8'));
+  if (notebook.nbformat !== 4 || !Array.isArray(notebook.cells)) {
+    throw new Error('home_page.ipynb must be a Jupyter version 4 notebook.');
   }
-  if (!cells.length) throw new Error('No homepage text found in home_page.py.');
-  const finalCode = source.slice(position).trim();
-  if (finalCode) cells.push({ code: finalCode });
+  const cells = notebook.cells
+    .filter(cell => cell.cell_type === 'markdown' || cell.cell_type === 'code')
+    .map(({ cell_type, source }) => ({
+      type: cell_type,
+      source: (Array.isArray(source) ? source.join('') : source).trim()
+    }))
+    .filter(cell => cell.source);
 
-  const codeCells = cells.filter(cell => cell.code).map(cell => cell.code);
+  const codeCells = cells.filter(cell => cell.type === 'code').map(cell => cell.source);
   const results = JSON.parse(runTool('python', ['-X', 'utf8', 'site/run-home.py', join(output, 'home-output')],
     JSON.stringify(codeCells)));
   let codeIndex = 0;
   const markdown = cells.map(cell => {
-    if (cell.markdown !== undefined) return cell.markdown;
+    if (cell.type === 'markdown') {
+      return cell.source.replace(/^<!-- farkle-interactive -->\s*$/gm, '::: {#farkle-interactive}\n:::\n');
+    }
     const outputs = results[codeIndex++];
-    const code = fencedCode(cell.code, 'python');
+    const code = fencedCode(cell.source, 'python');
     if (!outputs.length) return code;
     const rendered = outputs.map(item => {
       if (item.text !== undefined) return fencedCode(item.text);
