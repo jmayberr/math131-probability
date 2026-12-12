@@ -88,7 +88,8 @@ function renderHome(output) {
     throw new Error('home_page.ipynb must be a Jupyter version 4 notebook.');
   }
   const cells = notebook.cells
-    .filter(cell => cell.cell_type === 'markdown' || cell.cell_type === 'code')
+    .filter(cell => (cell.cell_type === 'markdown' || cell.cell_type === 'code')
+      && !cell.metadata?.tags?.includes('notebook-only'))
     .map(({ cell_type, source }) => ({
       type: cell_type,
       source: (Array.isArray(source) ? source.join('') : source).trim()
